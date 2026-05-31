@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>陈一白 — 独立设计顾问</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;400;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  :root {
+    --bg: #f4f1eb;
+    --ink: #2c2c2c;
+    --accent: #8b7d6b;
+    --line: #d4cfc7;
+    --hover: #6b5d4f;
+    --serif-cn: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+    --serif-en: 'Cormorant Garamond', 'Georgia', serif;
+  }
+
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--serif-cn);
+    line-height: 2;
+    letter-spacing: 0.06em;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--bg);
+  }
+
+  /* Navigation */
+  .nav {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 180px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-left: 36px;
+    z-index: 100;
+  }
+
+  .nav a {
+    display: block;
+    font-family: var(--serif-cn);
+    font-size: 0.8rem;
+    font-weight: 300;
+    color: var(--accent);
+    text-decoration: none;
+    padding: 10px 0;
+    letter-spacing: 0.12em;
+    transition: color 0.8s ease;
+    position: relative;
+  }
+
+  .nav a::before {
+    content: '';
+    position: absolute;
+    left: -16px;
+    top: 50%;
+    width: 8px;
+    height: 1px;
+    background-color: var(--accent);
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+
+  .nav a:hover {
+    color: var(--hover);
+  }
+
+  .nav a:hover::before {
+    opacity: 1;
+  }
+
+  .nav a.active {
+    color: var(--ink);
+  }
+
+  .nav a.active::before {
+    opacity: 1;
+    width: 12px;
+    background-color: var(--ink);
+  }
+
+  /* Vertical line through nav */
+  .nav::after {
+    content: '';
+    position: absolute;
+    right: 40px;
+    top: 15%;
+    width: 1px;
+    height: 70%;
+    background-color: var(--line);
+  }
+
+  /* Main content */
+  .content {
+    margin-left: 180px;
+    max-width: 720px;
+    padding: 0 60px;
+  }
+
+  /* Sections */
+  section {
+    padding: 200px 0;
+    visibility: hidden;
+  }
+
+  section:first-child {
+    padding-top: 280px;
+  }
+
+  section:last-child {
+    padding-bottom: 300px;
+  }
+
+  /* Hero */
+  .hero-name {
+    font-family: var(--serif-cn);
+    font-size: 3.2rem;
+    font-weight: 200;
+    letter-spacing: 0.2em;
+    line-height: 1.6;
+    color: var(--ink);
+    margin-bottom: 60px;
+  }
+
+  .hero-role {
+    font-family: var(--serif-cn);
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    margin-bottom: 120px;
+  }
+
+  /* Philosophy */
+  .philosophy-text {
+    font-family: var(--serif-cn);
+    font-size: 1.05rem;
+    font-weight: 300;
+    line-height: 2.4;
+    color: var(--accent);
+    max-width: 480px;
+  }
+
+  .philosophy-text .word {
+    display: inline-block;
+    visibility: hidden;
+  }
+
+  /* Dividers */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background-color: var(--line);
+    margin: 0;
+    opacity: 0;
+  }
+
+  /* Section headings */
+  .section-label {
+    font-family: var(--serif-en);
+    font-size: 0.7rem;
+    font-weight: 400;
+    color: var(--accent);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    margin-bottom: 80px;
+  }
+
+  .section-title {
+    font-family: var(--serif-cn);
+    font-size: 2rem;
+    font-weight: 200;
+    letter-spacing: 0.15em;
+    margin-bottom: 80px;
+    line-height: 1.8;
+  }
+
+  /* Works */
+  .work-item {
+    margin-bottom: 140px;
+    padding: 0;
+  }
+
+  .work-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .work-year {
+    font-family: var(--serif-en);
+    font-size: 0.8rem;
+    font-weight: 300;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    margin-bottom: 20px;
+  }
+
+  .work-title {
+    font-family: var(--serif-cn);
+    font-size: 1.4rem;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    margin-bottom: 30px;
+    line-height: 1.8;
+  }
+
+  .work-desc {
+    font-family: var(--serif-cn);
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: var(--accent);
+    line-height: 2.2;
+    max-width: 440px;
+  }
+
+  .work-image {
+    width: 100%;
+    max-width: 520px;
+    margin-top: 50px;
+    opacity: 0;
+    filter: grayscale(40%) contrast(0.9) brightness(1.02);
+    transition: filter 1.2s ease;
+  }
+
+  .work-image:hover {
+    filter: grayscale(20%) contrast(0.95) brightness(1.0);
+  }
+
+  /* About */
+  .about-text {
+    font-family: var(--serif-cn);
+    font-size: 0.95rem;
+    font-weight: 300;
+    line-height: 2.4;
+    color: var(--ink);
+    max-width: 460px;
+  }
+
+  .about-text .word {
+    display: inline-block;
+    visibility: hidden;
+  }
+
+  /* Contact */
+  .contact-line {
+    font-family: var(--serif-cn);
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: var(--accent);
+    line-height: 2.4;
+    letter-spacing: 0.08em;
+  }
+
+  .contact-line a {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+    transition: color 0.6s ease, border-color 0.6s ease;
+  }
+
+  .contact-line a:hover {
+    color: var(--hover);
+    border-color: var(--hover);
+  }
+
+  .contact-name {
+    font-size: 1.8rem;
+    font-weight: 200;
+    letter-spacing: 0.15em;
+    margin-bottom: 60px;
+    color: var(--ink);
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 100px;
+    font-family: var(--serif-en);
+    font-size: 0.7rem;
+    font-weight: 300;
+    color: var(--line);
+    letter-spacing: 0.15em;
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .nav {
+      position: relative;
+      width: 100%;
+      height: auto;
+      flex-direction: row;
+      justify-content: flex-start;
+      padding: 40px 30px;
+      gap: 30px;
+    }
+
+    .nav::after {
+      display: none;
+    }
+
+    .nav a::before {
+      display: none;
+    }
+
+    .content {
+      margin-left: 0;
+      padding: 0 30px;
+    }
+
+    section {
+      padding: 120px 0;
+    }
+
+    section:first-child {
+      padding-top: 20px;
+    }
+
+    .hero-name {
+      font-size: 2.2rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav">
+  <a href="#home" class="active">序</a>
+  <a href="#works">作品</a>
+  <a href="#about">关于</a>
+  <a href="#contact">联系</a>
+</nav>
+
+<!-- Content -->
+<div class="content">
+
+  <!-- Hero / Home -->
+  <section id="home">
+    <div class="hero-name">陈一白</div>
+    <div class="hero-role">独立设计顾问</div>
+    <div class="philosophy-text" id="philosophy-text">
+      设计不是加法，是反复的减法。留下来的，都是呼吸。
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Works -->
+  <section id="works">
+    <div class="section-label">Selected Works</div>
+    <div class="section-title">选录</div>
+
+    <div class="work-item">
+      <div class="work-year">2024</div>
+      <div class="work-title">枯山水 — 品牌视觉系统</div>
+      <div class="work-desc">
+        为京都一間茶室设计全套视觉识别。以砂纹为灵感，构建静谧而有节律的品牌语言。
+      </div>
+      <img class="work-image" src="https://images.unsplash.com/photo-1580619305218-8423a7ef79b4?w=800&q=60&auto=format" alt="枯山水">
+    </div>
+
+    <div class="work-item">
+      <div class="work-year">2023</div>
+      <div class="work-title">留白 — 书籍装帧</div>
+      <div class="work-desc">
+        诗集装帧设计。封面无字，以纸张肌理与一缕棉线传达全部。获亚洲设计年度提名。
+      </div>
+      <img class="work-image" src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=800&q=60&auto=format" alt="留白">
+    </div>
+
+    <div class="work-item">
+      <div class="work-year">2022</div>
+      <div class="work-title">方圆 — 空间导视设计</div>
+      <div class="work-desc">
+        为杭州一座美术馆设计导视系统。仅用两种字体、一种灰度，让方向感自然浮现。
+      </div>
+      <img class="work-image" src="https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=800&q=60&auto=format" alt="方圆">
+    </div>
+
+    <div class="work-item">
+      <div class="work-year">2021</div>
+      <div class="work-title">墨韵 — 数字字体设计</div>
+      <div class="work-desc">
+        以明代刻本为蓝本，设计一套屏幕用的宋体字族。追求笔画间的呼吸与匀净。
+      </div>
+      <img class="work-image" src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=800&q=60&auto=format" alt="墨韵">
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- About -->
+  <section id="about">
+    <div class="section-label">About</div>
+    <div class="section-title">自述</div>
+    <div class="about-text" id="about-text">
+      生于江南，长于市井。学设计，后觉设计即生活。十余年间，为品牌寻声，为空间定调，为文字安家。不追潮流，只问本心。相信好的设计，是看不见的设计。
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Contact -->
+  <section id="contact">
+    <div class="section-label">Contact</div>
+    <div class="contact-name">致信</div>
+    <div class="contact-line">
+      <a href="mailto:yibai.chen@studio.com">yibai.chen@studio.com</a>
+    </div>
+    <div class="contact-line" style="margin-top: 12px;">
+      杭州 · 中国
+    </div>
+    <div class="footer">&copy; 陈一白 MMXXVI</div>
+  </section>
+
+</div>
+
+<!-- GSAP -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  // --- Helper: wrap each character/word for stagger animation ---
+  function wrapWords(element) {
+    const text = element.textContent.trim();
+    const chars = [...text];
+    element.innerHTML = chars.map(ch => {
+      if (ch === ' ' || ch === '　') return ' ';
+      return '<span class="word">' + ch + '</span>';
+    }).join('');
+    return element.querySelectorAll('.word');
+  }
+
+  // --- Wrap philosophy and about text ---
+  const philWords = wrapWords(document.getElementById('philosophy-text'));
+  const aboutWords = wrapWords(document.getElementById('about-text'));
+
+  // --- Section fade-in animations ---
+  const sections = document.querySelectorAll('section');
+  sections.forEach(function(section) {
+    gsap.to(section, {
+      autoAlpha: 1,
+      y: 0,
+      duration: 2,
+      ease: 'power1.out',
+      scrollTrigger: {
+        trigger: section,
+        start: 'top 85%',
+        toggleActions: 'play none none none'
+      }
+    });
+
+    // Set initial state
+    gsap.set(section, { autoAlpha: 0, y: 30 });
+  });
+
+  // --- Philosophy text: character-by-character fade ---
+  philWords.forEach(function(word, i) {
+    gsap.set(word, { autoAlpha: 0, y: 8 });
+    gsap.to(word, {
+      autoAlpha: 1,
+      y: 0,
+      duration: 1.8,
+      ease: 'power1.out',
+      delay: 0.8 + i * 0.3,
+      scrollTrigger: {
+        trigger: '#philosophy-text',
+        start: 'top 85%',
+        toggleActions: 'play none none none'
+      }
+    });
+  });
+
+  // --- About text: character-by-character fade ---
+  aboutWords.forEach(function(word, i) {
+    gsap.set(word, { autoAlpha: 0, y: 8 });
+    gsap.to(word, {
+      autoAlpha: 1,
+      y: 0,
+      duration: 1.8,
+      ease: 'power1.out',
+      delay: i * 0.3,
+      scrollTrigger: {
+        trigger: '#about-text',
+        start: 'top 85%',
+        toggleActions: 'play none none none'
+      }
+    });
+  });
+
+  // --- Dividers: gentle fade-in ---
+  document.querySelectorAll('.divider').forEach(function(divider) {
+    gsap.set(divider, { opacity: 0 });
+    gsap.to(divider, {
+      opacity: 1,
+      duration: 2.5,
+      ease: 'power1.out',
+      scrollTrigger: {
+        trigger: divider,
+        start: 'top 90%',
+        toggleActions: 'play none none none'
+      }
+    });
+  });
+
+  // --- Work items: individual fade-in ---
+  document.querySelectorAll('.work-item').forEach(function(item) {
+    gsap.set(item, { autoAlpha: 0, y: 25 });
+    gsap.to(item, {
+      autoAlpha: 1,
+      y: 0,
+      duration: 2,
+      ease: 'power1.out',
+      scrollTrigger: {
+        trigger: item,
+        start: 'top 85%',
+        toggleActions: 'play none none none'
+      }
+    });
+  });
+
+  // --- Work images: slow autoAlpha + slight scale ---
+  document.querySelectorAll('.work-image').forEach(function(img) {
+    gsap.set(img, { autoAlpha: 0, scale: 1.05 });
+    gsap.to(img, {
+      autoAlpha: 1,
+      scale: 1,
+      duration: 3,
+      ease: 'power1.out',
+      scrollTrigger: {
+        trigger: img,
+        start: 'top 88%',
+        toggleActions: 'play none none none'
+      }
+    });
+  });
+
+  // --- Navigation: subtle background on scroll ---
+  gsap.to('.nav', {
+    scrollTrigger: {
+      trigger: 'body',
+      start: 'top top',
+      end: 'bottom bottom',
+      onUpdate: function(self) {
+        var opacity = Math.min(self.progress * 1.2, 0.95);
+        gsap.to('.nav', {
+          backgroundColor: 'rgba(244, 241, 235, ' + opacity + ')',
+          duration: 0.3
+        });
+      }
+    }
+  });
+
+  // --- Active nav link update on scroll ---
+  var navLinks = document.querySelectorAll('.nav a');
+  sections.forEach(function(section, i) {
+    ScrollTrigger.create({
+      trigger: section,
+      start: 'top center',
+      end: 'bottom center',
+      onEnter: function() {
+        navLinks.forEach(function(link) { link.classList.remove('active'); });
+        navLinks[i].classList.add('active');
+      },
+      onEnterBack: function() {
+        navLinks.forEach(function(link) { link.classList.remove('active'); });
+        navLinks[i].classList.add('active');
+      }
+    });
+  });
+
+  // --- Hero name: gentle entrance ---
+  gsap.set('.hero-name', { autoAlpha: 0, y: 20 });
+  gsap.to('.hero-name', {
+    autoAlpha: 1,
+    y: 0,
+    duration: 2.5,
+    ease: 'power1.out',
+    delay: 0.3
+  });
+
+  // --- Hero role: gentle entrance after name ---
+  gsap.set('.hero-role', { autoAlpha: 0, y: 15 });
+  gsap.to('.hero-role', {
+    autoAlpha: 1,
+    y: 0,
+    duration: 2,
+    ease: 'power1.out',
+    delay: 0.8
+  });
+
+  // --- Section labels: gentle fade ---
+  document.querySelectorAll('.section-label').forEach(function(label) {
+    gsap.set(label, { autoAlpha: 0, y: 10 });
+    gsap.to(label, {
+      autoAlpha: 1,
+      y: 0,
+      duration: 2,
+      ease: 'power1.out',
+      scrollTrigger: {
+        trigger: label,
+        start: 'top 88%',
+        toggleActions: 'play none none none'
+      }
+    });
+  });
+
+  // --- Section titles: gentle fade ---
+  document.querySelectorAll('.section-title').forEach(function(title) {
+    gsap.set(title, { autoAlpha: 0, y: 15 });
+    gsap.to(title, {
+      autoAlpha: 1,
+      y: 0,
+      duration: 2,
+      ease: 'power1.out',
+      scrollTrigger: {
+        trigger: title,
+        start: 'top 88%',
+        toggleActions: 'play none none none'
+      }
+    });
+  });
+
+  // --- Contact elements: gentle entrance ---
+  document.querySelectorAll('.contact-name, .contact-line, .footer').forEach(function(el) {
+    gsap.set(el, { autoAlpha: 0, y: 15 });
+    gsap.to(el, {
+      autoAlpha: 1,
+      y: 0,
+      duration: 2,
+      ease: 'power1.out',
+      scrollTrigger: {
+        trigger: el,
+        start: 'top 90%',
+        toggleActions: 'play none none none'
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

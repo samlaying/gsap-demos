@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alex Chen - Personal Resume</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <style>
+        /* ========== Reset & Base ========== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #1a1a2e;
+            --bg-card: #252540;
+            --accent: #c9a227;
+            --accent-dim: rgba(201, 162, 39, 0.15);
+            --text: #e8e8e8;
+            --text-muted: #9999b3;
+            --line-width: 2px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ========== Hero Section ========== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            padding: 40px 20px;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 1px;
+            height: 80px;
+            background: linear-gradient(to bottom, var(--accent), transparent);
+        }
+
+        .hero-name {
+            font-size: clamp(28px, 5vw, 48px);
+            font-weight: 300;
+            letter-spacing: 12px;
+            text-transform: uppercase;
+            color: var(--text);
+            margin-bottom: 16px;
+            opacity: 0;
+        }
+
+        .hero-subtitle-line {
+            width: 60px;
+            height: 1px;
+            background: var(--accent);
+            margin-bottom: 40px;
+            opacity: 0;
+        }
+
+        .hero-number {
+            font-size: clamp(80px, 20vw, 180px);
+            font-weight: 700;
+            color: var(--accent);
+            line-height: 1;
+            margin-bottom: 8px;
+            position: relative;
+        }
+
+        .hero-number .counter {
+            display: inline-block;
+        }
+
+        .hero-number .plus {
+            font-size: 0.5em;
+            vertical-align: super;
+            margin-left: 4px;
+        }
+
+        .hero-label {
+            font-size: clamp(14px, 2vw, 20px);
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            opacity: 0;
+        }
+
+        .hero-scroll-hint {
+            position: absolute;
+            bottom: 100px;
+            font-size: 12px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            opacity: 0;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0; transform: translateY(0); }
+            50% { opacity: 0.6; transform: translateY(8px); }
+        }
+
+        /* ========== Timeline Container ========== */
+        .timeline-section {
+            position: relative;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 80px 20px 40px;
+        }
+
+        .section-title {
+            font-size: clamp(24px, 4vw, 36px);
+            font-weight: 300;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 40px;
+            height: 2px;
+            background: var(--accent);
+            margin: 16px auto 0;
+        }
+
+        /* ========== Timeline ========== */
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        /* Center vertical line */
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            width: var(--line-width);
+            height: 100%;
+            background: var(--accent);
+            transform: translateX(-50%) scaleY(0);
+            transform-origin: top;
+        }
+
+        /* ========== Timeline Item ========== */
+        .timeline-item {
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 60px;
+            width: 100%;
+        }
+
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Left side: year label */
+        .timeline-year {
+            width: 50%;
+            padding-right: 60px;
+            text-align: right;
+            position: relative;
+        }
+
+        .timeline-year-text {
+            font-size: clamp(20px, 3vw, 28px);
+            font-weight: 700;
+            color: var(--accent);
+            display: inline-block;
+        }
+
+        .timeline-year-range {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Center node dot */
+        .timeline-node {
+            position: absolute;
+            left: 50%;
+            top: 8px;
+            width: 16px;
+            height: 16px;
+            background: var(--bg);
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            transform: translateX(-50%) scale(0);
+            z-index: 2;
+            transition: background 0.3s ease;
+        }
+
+        .timeline-node::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            transform: translate(-50%, -50%) scale(0);
+        }
+
+        .timeline-node.active {
+            background: var(--accent);
+        }
+
+        .timeline-node.active::after {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* Right side: content card */
+        .timeline-content {
+            width: 50%;
+            padding-left: 60px;
+        }
+
+        .timeline-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(201, 162, 39, 0.1);
+            border-radius: 8px;
+            padding: 28px 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .timeline-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--accent), transparent);
+        }
+
+        .card-company {
+            font-size: clamp(16px, 2vw, 20px);
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .card-role {
+            font-size: 14px;
+            color: var(--accent);
+            font-weight: 500;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .card-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.8;
+        }
+
+        .card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .card-tag {
+            font-size: 11px;
+            padding: 3px 10px;
+            border: 1px solid rgba(201, 162, 39, 0.25);
+            border-radius: 20px;
+            color: var(--accent);
+            letter-spacing: 0.5px;
+        }
+
+        /* ========== Skills Section ========== */
+        .skills-section {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 80px 20px 40px;
+        }
+
+        .skill-item {
+            margin-bottom: 28px;
+        }
+
+        .skill-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 10px;
+        }
+
+        .skill-name {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .skill-percent {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .skill-bar-bg {
+            width: 100%;
+            height: 6px;
+            background: rgba(201, 162, 39, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .skill-bar-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, var(--accent), #e0c050);
+            border-radius: 3px;
+            transform: scaleX(0);
+            transform-origin: left;
+        }
+
+        /* ========== Education Section ========== */
+        .education-section {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 60px 20px 40px;
+        }
+
+        .edu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .edu-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(201, 162, 39, 0.1);
+            border-radius: 8px;
+            padding: 28px 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .edu-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--accent), transparent);
+        }
+
+        .edu-year {
+            font-size: 13px;
+            color: var(--accent);
+            font-weight: 500;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .edu-school {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .edu-degree {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        /* ========== Contact Section ========== */
+        .contact-section {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 80px 20px 120px;
+            text-align: center;
+        }
+
+        .contact-links {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-top: 32px;
+            flex-wrap: wrap;
+        }
+
+        .contact-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .contact-icon {
+            width: 48px;
+            height: 48px;
+            border: 1px solid rgba(201, 162, 39, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--accent);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .contact-icon:hover {
+            background: var(--accent);
+            color: var(--bg);
+            border-color: var(--accent);
+        }
+
+        .contact-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+
+        /* ========== Footer ========== */
+        .footer {
+            text-align: center;
+            padding: 24px 20px;
+            border-top: 1px solid rgba(201, 162, 39, 0.1);
+            font-size: 12px;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+        }
+
+        /* ========== Responsive ========== */
+        @media (max-width: 768px) {
+            .timeline-year {
+                width: auto;
+                position: absolute;
+                left: 0;
+                top: -28px;
+                padding-right: 0;
+                text-align: left;
+                padding-left: 30px;
+            }
+
+            .timeline-year-text {
+                font-size: 16px;
+            }
+
+            .timeline-year-range {
+                font-size: 11px;
+            }
+
+            .timeline-content {
+                width: 100%;
+                padding-left: 30px;
+            }
+
+            .timeline-node {
+                left: 0;
+            }
+
+            .timeline-line {
+                left: 7px;
+                transform: scaleY(0);
+            }
+
+            .timeline-item {
+                margin-bottom: 50px;
+                padding-top: 32px;
+            }
+
+            .timeline-card {
+                padding: 20px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== Hero ========== -->
+    <section class="hero">
+        <div class="hero-name">Alex Chen</div>
+        <div class="hero-subtitle-line"></div>
+        <div class="hero-number">
+            <span class="counter" data-target="8">0</span><span class="plus">+</span>
+        </div>
+        <div class="hero-label">Years of Experience</div>
+        <div class="hero-scroll-hint">Scroll Down</div>
+    </section>
+
+    <!-- ========== Experience Timeline ========== -->
+    <section class="timeline-section">
+        <div class="section-title exp-title">Work Experience</div>
+        <div class="timeline">
+            <div class="timeline-line"></div>
+
+            <!-- Item 1 -->
+            <div class="timeline-item">
+                <div class="timeline-year">
+                    <div class="timeline-year-text">2023</div>
+                    <div class="timeline-year-range">2023 - Present</div>
+                </div>
+                <div class="timeline-node"></div>
+                <div class="timeline-content">
+                    <div class="timeline-card">
+                        <div class="card-company">Stellar Technology</div>
+                        <div class="card-role">VP of Product</div>
+                        <div class="card-desc">
+                            Leading a cross-functional product team of 30+ members, defining the company's product vision and strategic roadmap. Spearheaded the launch of three flagship products that generated over 200M RMB in annual revenue, driving 45% YoY growth.
+                        </div>
+                        <div class="card-tags">
+                            <span class="card-tag">Product Strategy</span>
+                            <span class="card-tag">Team Leadership</span>
+                            <span class="card-tag">Revenue Growth</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 2 -->
+            <div class="timeline-item">
+                <div class="timeline-year">
+                    <div class="timeline-year-text">2021</div>
+                    <div class="timeline-year-range">2021 - 2023</div>
+                </div>
+                <div class="timeline-node"></div>
+                <div class="timeline-content">
+                    <div class="timeline-card">
+                        <div class="card-company">Nova Digital</div>
+                        <div class="card-role">Senior Product Director</div>
+                        <div class="card-desc">
+                            Built and managed the product department from scratch, establishing data-driven decision-making processes. Led the digital transformation initiative that improved operational efficiency by 60% across the organization.
+                        </div>
+                        <div class="card-tags">
+                            <span class="card-tag">Digital Transformation</span>
+                            <span class="card-tag">Data Analytics</span>
+                            <span class="card-tag">Process Optimization</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 3 -->
+            <div class="timeline-item">
+                <div class="timeline-year">
+                    <div class="timeline-year-text">2019</div>
+                    <div class="timeline-year-range">2019 - 2021</div>
+                </div>
+                <div class="timeline-node"></div>
+                <div class="timeline-content">
+                    <div class="timeline-card">
+                        <div class="card-company">Pinnacle Ventures</div>
+                        <div class="card-role">Product Manager</div>
+                        <div class="card-desc">
+                            Owned the end-to-end product lifecycle for a SaaS platform serving 10,000+ enterprise clients. Collaborated closely with engineering and design teams to deliver features that boosted user retention by 35% and NPS by 28 points.
+                        </div>
+                        <div class="card-tags">
+                            <span class="card-tag">SaaS Platform</span>
+                            <span class="card-tag">User Retention</span>
+                            <span class="card-tag">Agile</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 4 -->
+            <div class="timeline-item">
+                <div class="timeline-year">
+                    <div class="timeline-year-text">2017</div>
+                    <div class="timeline-year-range">2017 - 2019</div>
+                </div>
+                <div class="timeline-node"></div>
+                <div class="timeline-content">
+                    <div class="timeline-card">
+                        <div class="card-company">Horizon Media</div>
+                        <div class="card-role">Associate Product Manager</div>
+                        <div class="card-desc">
+                            Started as a founding product team member, conducting market research and competitive analysis to identify new growth opportunities. Successfully launched the company's first mobile product, achieving 500K downloads within 3 months.
+                        </div>
+                        <div class="card-tags">
+                            <span class="card-tag">Market Research</span>
+                            <span class="card-tag">Mobile Product</span>
+                            <span class="card-tag">Growth</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== Skills ========== -->
+    <section class="skills-section">
+        <div class="section-title skills-title">Core Competencies</div>
+
+        <div class="skill-item">
+            <div class="skill-header">
+                <span class="skill-name">Leadership &amp; Team Building</span>
+                <span class="skill-percent">90%</span>
+            </div>
+            <div class="skill-bar-bg">
+                <div class="skill-bar-fill" data-width="0.9"></div>
+            </div>
+        </div>
+
+        <div class="skill-item">
+            <div class="skill-header">
+                <span class="skill-name">Strategic Planning</span>
+                <span class="skill-percent">85%</span>
+            </div>
+            <div class="skill-bar-bg">
+                <div class="skill-bar-fill" data-width="0.85"></div>
+            </div>
+        </div>
+
+        <div class="skill-item">
+            <div class="skill-header">
+                <span class="skill-name">Product Management</span>
+                <span class="skill-percent">80%</span>
+            </div>
+            <div class="skill-bar-bg">
+                <div class="skill-bar-fill" data-width="0.8"></div>
+            </div>
+        </div>
+
+        <div class="skill-item">
+            <div class="skill-header">
+                <span class="skill-name">Data Analysis &amp; Insights</span>
+                <span class="skill-percent">75%</span>
+            </div>
+            <div class="skill-bar-bg">
+                <div class="skill-bar-fill" data-width="0.75"></div>
+            </div>
+        </div>
+
+        <div class="skill-item">
+            <div class="skill-header">
+                <span class="skill-name">Stakeholder Communication</span>
+                <span class="skill-percent">88%</span>
+            </div>
+            <div class="skill-bar-bg">
+                <div class="skill-bar-fill" data-width="0.88"></div>
+            </div>
+        </div>
+
+        <div class="skill-item">
+            <div class="skill-header">
+                <span class="skill-name">Technical Architecture</span>
+                <span class="skill-percent">70%</span>
+            </div>
+            <div class="skill-bar-bg">
+                <div class="skill-bar-fill" data-width="0.7"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== Education ========== -->
+    <section class="education-section">
+        <div class="section-title edu-title">Education</div>
+        <div class="edu-grid">
+            <div class="edu-card">
+                <div class="edu-year">2014 - 2017</div>
+                <div class="edu-school">Tsinghua University</div>
+                <div class="edu-degree">MBA, Technology Management</div>
+            </div>
+            <div class="edu-card">
+                <div class="edu-year">2010 - 2014</div>
+                <div class="edu-school">Peking University</div>
+                <div class="edu-degree">B.Sc., Computer Science</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== Contact ========== -->
+    <section class="contact-section">
+        <div class="section-title contact-title">Get in Touch</div>
+        <div class="contact-links">
+            <div class="contact-item">
+                <div class="contact-icon">&#9993;</div>
+                <span class="contact-label">alex@example.com</span>
+            </div>
+            <div class="contact-item">
+                <div class="contact-icon">&#9742;</div>
+                <span class="contact-label">+86 138-0000-0000</span>
+            </div>
+            <div class="contact-item">
+                <div class="contact-icon">&#9733;</div>
+                <span class="contact-label">LinkedIn</span>
+            </div>
+            <div class="contact-item">
+                <div class="contact-icon">&#9998;</div>
+                <span class="contact-label">GitHub</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== Footer ========== -->
+    <footer class="footer">
+        &copy; 2025 Alex Chen &mdash; All Rights Reserved
+    </footer>
+
+    <!-- ========== GSAP Animations ========== -->
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // ---- Hero entrance ----
+        const heroTl = gsap.timeline({ delay: 0.3 });
+
+        heroTl
+            .to('.hero-name', { y: 0, autoAlpha: 1, duration: 1, ease: 'power2.out' })
+            .to('.hero-subtitle-line', { autoAlpha: 1, duration: 0.6, ease: 'power2.out' }, '-=0.5')
+            .fromTo('.hero-number', { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, ease: 'power2.out' }, '-=0.3')
+            .to('.hero-label', { y: 0, autoAlpha: 1, duration: 0.8, ease: 'power2.out' }, '-=0.5');
+
+        // Set initial states for hero elements that slide in
+        gsap.set('.hero-name', { y: 30, autoAlpha: 0 });
+        gsap.set('.hero-label', { y: 20, autoAlpha: 0 });
+
+        // ---- Counter animation ----
+        const counterEl = document.querySelector('.counter');
+        const targetVal = parseInt(counterEl.getAttribute('data-target'), 10);
+
+        gsap.to({ val: 0 }, {
+            val: targetVal,
+            duration: 2.5,
+            delay: 1,
+            ease: 'power2.out',
+            onUpdate: function () {
+                counterEl.textContent = Math.round(this.targets()[0].val);
+            }
+        });
+
+        // ---- Section titles ----
+        gsap.utils.toArray('.section-title').forEach(function (title) {
+            gsap.fromTo(title,
+                { y: 30, autoAlpha: 0 },
+                {
+                    y: 0,
+                    autoAlpha: 1,
+                    duration: 0.8,
+                    ease: 'power2.out',
+                    scrollTrigger: {
+                        trigger: title,
+                        start: 'top 85%',
+                        once: true
+                    }
+                }
+            );
+        });
+
+        // ---- Timeline growth animation ----
+        const timelineLine = document.querySelector('.timeline-line');
+        const timelineEl = document.querySelector('.timeline');
+
+        // Calculate total height for the line
+        function updateTimelineHeight() {
+            const items = document.querySelectorAll('.timeline-item');
+            if (items.length === 0) return;
+            const lastItem = items[items.length - 1];
+            const timelineRect = timelineEl.getBoundingClientRect();
+            const lastRect = lastItem.getBoundingClientRect();
+            const totalHeight = lastRect.top - timelineRect.top + lastRect.height / 2;
+            timelineLine.style.height = totalHeight + 'px';
+        }
+
+        updateTimelineHeight();
+
+        gsap.to(timelineLine, {
+            scaleY: 1,
+            ease: 'none',
+            scrollTrigger: {
+                trigger: timelineEl,
+                start: 'top 80%',
+                end: 'bottom 50%',
+                scrub: true
+            }
+        });
+
+        // ---- Timeline nodes pop-in ----
+        gsap.utils.toArray('.timeline-node').forEach(function (node, i) {
+            gsap.to(node, {
+                scale: 1,
+                duration: 0.6,
+                ease: 'back.out(1.7)',
+                scrollTrigger: {
+                    trigger: node,
+                    start: 'top 80%',
+                    once: true
+                },
+                onComplete: function () {
+                    node.classList.add('active');
+                    gsap.to(node.querySelector('::after') || node, {
+                        scale: 1,
+                        duration: 0.3
+                    });
+                    // Animate the inner dot
+                    gsap.fromTo(node, {
+                        boxShadow: '0 0 0 0 rgba(201,162,39,0.4)'
+                    }, {
+                        boxShadow: '0 0 0 12px rgba(201,162,39,0)',
+                        duration: 0.8,
+                        ease: 'power2.out'
+                    });
+                }
+            });
+        });
+
+        // ---- Timeline year labels ----
+        gsap.utils.toArray('.timeline-year').forEach(function (yearEl) {
+            gsap.fromTo(yearEl,
+                { x: -30, autoAlpha: 0 },
+                {
+                    x: 0,
+                    autoAlpha: 1,
+                    duration: 0.7,
+                    ease: 'power2.out',
+                    scrollTrigger: {
+                        trigger: yearEl,
+                        start: 'top 80%',
+                        once: true
+                    }
+                }
+            );
+        });
+
+        // ---- Timeline cards slide in from right ----
+        gsap.utils.toArray('.timeline-card').forEach(function (card) {
+            gsap.fromTo(card,
+                { x: 100, autoAlpha: 0 },
+                {
+                    x: 0,
+                    autoAlpha: 1,
+                    duration: 0.8,
+                    ease: 'power2.out',
+                    scrollTrigger: {
+                        trigger: card,
+                        start: 'top 85%',
+                        once: true
+                    }
+                }
+            );
+        });
+
+        // ---- Skill bars ----
+        gsap.utils.toArray('.skill-bar-fill').forEach(function (bar) {
+            const targetScale = parseFloat(bar.getAttribute('data-width'));
+            gsap.to(bar, {
+                scaleX: targetScale,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: bar,
+                    start: 'top 90%',
+                    end: 'top 40%',
+                    scrub: true
+                }
+            });
+        });
+
+        // ---- Skill items fade in ----
+        gsap.utils.toArray('.skill-item').forEach(function (item, i) {
+            gsap.fromTo(item,
+                { y: 20, autoAlpha: 0 },
+                {
+                    y: 0,
+                    autoAlpha: 1,
+                    duration: 0.5,
+                    delay: i * 0.08,
+                    ease: 'power2.out',
+                    scrollTrigger: {
+                        trigger: item,
+                        start: 'top 90%',
+                        once: true
+                    }
+                }
+            );
+        });
+
+        // ---- Education cards ----
+        gsap.utils.toArray('.edu-card').forEach(function (card, i) {
+            gsap.fromTo(card,
+                { y: 40, autoAlpha: 0 },
+                {
+                    y: 0,
+                    autoAlpha: 1,
+                    duration: 0.7,
+                    delay: i * 0.15,
+                    ease: 'power2.out',
+                    scrollTrigger: {
+                        trigger: card,
+                        start: 'top 85%',
+                        once: true
+                    }
+                }
+            );
+        });
+
+        // ---- Contact items stagger ----
+        gsap.fromTo('.contact-item',
+            { y: 30, autoAlpha: 0 },
+            {
+                y: 0,
+                autoAlpha: 1,
+                duration: 0.6,
+                stagger: 0.1,
+                ease: 'power2.out',
+                scrollTrigger: {
+                    trigger: '.contact-links',
+                    start: 'top 85%',
+                    once: true
+                }
+            }
+        );
+
+        // ---- Contact icons hover pulse ----
+        document.querySelectorAll('.contact-icon').forEach(function (icon) {
+            icon.addEventListener('mouseenter', function () {
+                gsap.to(icon, { scale: 1.15, duration: 0.3, ease: 'back.out(1.7)' });
+            });
+            icon.addEventListener('mouseleave', function () {
+                gsap.to(icon, { scale: 1, duration: 0.3, ease: 'power2.out' });
+            });
+        });
+
+        // ---- Parallax on hero number ----
+        gsap.to('.hero-number', {
+            y: -60,
+            ease: 'none',
+            scrollTrigger: {
+                trigger: '.hero',
+                start: 'top top',
+                end: 'bottom top',
+                scrub: true
+            }
+        });
+    </script>
+</body>
+</html>

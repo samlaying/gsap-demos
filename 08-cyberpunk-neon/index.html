@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALEX_CHEN // SYSTEM ONLINE</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0a0a0f;
+  --neon-pink: #ff2d95;
+  --electric-blue: #00f0ff;
+  --acid-green: #39ff14;
+  --purple: #b026ff;
+  --card-bg: rgba(15, 15, 25, 0.8);
+  --text: #c8c8d0;
+  --text-bright: #eaeaf0;
+}
+
+html {
+  scroll-behavior: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--neon-pink) var(--bg);
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb {
+  background: var(--neon-pink);
+  box-shadow: 0 0 6px var(--neon-pink);
+}
+
+body {
+  font-family: 'Rajdhani', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  line-height: 1.6;
+  position: relative;
+}
+
+/* ===== SCANLINE OVERLAY ===== */
+.scanline-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.03) 2px,
+    rgba(0, 0, 0, 0.03) 4px
+  );
+}
+
+.scanline-bar {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--electric-blue), transparent);
+  opacity: 0.4;
+  z-index: 10000;
+  pointer-events: none;
+  box-shadow: 0 0 15px var(--electric-blue), 0 0 30px rgba(0, 240, 255, 0.3);
+}
+
+/* ===== BACKGROUND CITY SKYLINE ===== */
+.bg-city {
+  position: fixed;
+  bottom: 0; left: 0;
+  width: 200%;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.06;
+}
+
+/* ===== CIRCUIT BOARD SVG ===== */
+.circuit-bg {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.12;
+}
+
+.circuit-bg path {
+  fill: none;
+  stroke: var(--electric-blue);
+  stroke-width: 0.5;
+}
+
+/* ===== NEON GRID FLOOR ===== */
+.neon-grid {
+  position: fixed;
+  bottom: 0; left: 0;
+  width: 100%; height: 40vh;
+  background:
+    linear-gradient(transparent 0%, rgba(0, 240, 255, 0.03) 100%),
+    linear-gradient(90deg, rgba(0, 240, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(0deg, rgba(0, 240, 255, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 60px 60px, 60px 60px;
+  transform: perspective(500px) rotateX(60deg);
+  transform-origin: bottom center;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ===== MAIN CONTAINER ===== */
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 30px;
+}
+
+/* ===== BOOT SEQUENCE ===== */
+.boot-screen {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: var(--bg);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.boot-text {
+  font-family: 'Rajdhani', monospace;
+  font-size: 14px;
+  color: var(--acid-green);
+  text-align: left;
+  max-width: 500px;
+  line-height: 1.8;
+  opacity: 0;
+}
+
+.boot-text span {
+  display: block;
+}
+
+.boot-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 16px;
+  background: var(--acid-green);
+  animation: blink 0.6s step-end infinite;
+  vertical-align: middle;
+  margin-left: 2px;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* ===== HERO SECTION ===== */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  padding: 60px 0;
+}
+
+.hero-subtitle {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 8px;
+  text-transform: uppercase;
+  color: var(--acid-green);
+  margin-bottom: 20px;
+  opacity: 0;
+}
+
+.hero-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(48px, 8vw, 96px);
+  font-weight: 900;
+  color: var(--text-bright);
+  position: relative;
+  line-height: 1.1;
+  text-shadow:
+    0 0 10px rgba(255, 45, 149, 0.5),
+    0 0 40px rgba(255, 45, 149, 0.2);
+  opacity: 0;
+}
+
+.hero-title::before,
+.hero-title::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  overflow: hidden;
+}
+
+.hero-title::before {
+  color: var(--electric-blue);
+  z-index: -1;
+  clip-path: inset(0 0 65% 0);
+}
+
+.hero-title::after {
+  color: var(--neon-pink);
+  z-index: -1;
+  clip-path: inset(65% 0 0 0);
+}
+
+.hero-role {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(14px, 2.5vw, 20px);
+  font-weight: 400;
+  letter-spacing: 4px;
+  color: var(--neon-pink);
+  margin-top: 20px;
+  opacity: 0;
+  text-shadow: 0 0 10px rgba(255, 45, 149, 0.5);
+}
+
+.hero-divider {
+  width: 200px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--electric-blue), transparent);
+  margin: 30px auto;
+  opacity: 0;
+  box-shadow: 0 0 10px var(--electric-blue);
+}
+
+.hero-status {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 14px;
+  letter-spacing: 3px;
+  color: var(--acid-green);
+  opacity: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-dot {
+  width: 8px; height: 8px;
+  background: var(--acid-green);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--acid-green);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+.scroll-indicator {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+}
+
+.scroll-indicator span {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: var(--electric-blue);
+  text-transform: uppercase;
+}
+
+.scroll-arrow {
+  width: 20px;
+  height: 20px;
+  border-right: 2px solid var(--electric-blue);
+  border-bottom: 2px solid var(--electric-blue);
+  transform: rotate(45deg);
+  animation: scroll-bounce 2s ease-in-out infinite;
+  box-shadow: 2px 2px 5px rgba(0, 240, 255, 0.3);
+}
+
+@keyframes scroll-bounce {
+  0%, 100% { transform: rotate(45deg) translateY(0); }
+  50% { transform: rotate(45deg) translateY(8px); }
+}
+
+/* ===== SECTION STYLES ===== */
+.section {
+  padding: 80px 0;
+  position: relative;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 50px;
+}
+
+.section-tag {
+  font-family: 'Rajdhani', monospace;
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: var(--acid-green);
+  opacity: 0.7;
+}
+
+.section-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--electric-blue), transparent);
+  opacity: 0.3;
+}
+
+.section-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(24px, 4vw, 36px);
+  font-weight: 700;
+  color: var(--text-bright);
+  position: relative;
+  display: inline-block;
+}
+
+.section-title .neon-underline {
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--neon-pink);
+  box-shadow: 0 0 10px var(--neon-pink), 0 0 20px rgba(255, 45, 149, 0.3);
+}
+
+/* ===== NEON CARD ===== */
+.neon-card {
+  background: var(--card-bg);
+  border: 1px solid rgba(0, 240, 255, 0.15);
+  border-radius: 4px;
+  padding: 30px;
+  margin-bottom: 25px;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: border-color 0.3s;
+}
+
+.neon-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px; height: 100%;
+  background: linear-gradient(180deg, var(--neon-pink), var(--electric-blue));
+  opacity: 0.6;
+}
+
+.neon-card:hover {
+  border-color: rgba(0, 240, 255, 0.4);
+}
+
+.neon-card:hover::before {
+  opacity: 1;
+  box-shadow: 0 0 15px var(--neon-pink);
+}
+
+.neon-card .card-corner {
+  position: absolute;
+  width: 12px; height: 12px;
+  border-color: var(--electric-blue);
+  opacity: 0.4;
+}
+
+.neon-card .card-corner.tl { top: 0; left: 0; border-top: 1px solid; border-left: 1px solid; }
+.neon-card .card-corner.tr { top: 0; right: 0; border-top: 1px solid; border-right: 1px solid; }
+.neon-card .card-corner.bl { bottom: 0; left: 0; border-bottom: 1px solid; border-left: 1px solid; }
+.neon-card .card-corner.br { bottom: 0; right: 0; border-bottom: 1px solid; border-right: 1px solid; }
+
+/* ===== ABOUT SECTION ===== */
+.about-text {
+  font-size: 17px;
+  line-height: 1.8;
+  color: var(--text);
+}
+
+.about-text .highlight {
+  color: var(--electric-blue);
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
+}
+
+.about-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 20px;
+  margin-top: 30px;
+}
+
+.stat-box {
+  text-align: center;
+  padding: 20px;
+  border: 1px solid rgba(176, 38, 255, 0.2);
+  background: rgba(176, 38, 255, 0.05);
+  border-radius: 4px;
+  opacity: 0;
+  position: relative;
+}
+
+.stat-box:hover {
+  border-color: var(--purple);
+  box-shadow: 0 0 15px rgba(176, 38, 255, 0.2);
+}
+
+.stat-number {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--neon-pink);
+  text-shadow: 0 0 10px rgba(255, 45, 149, 0.4);
+}
+
+.stat-label {
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text);
+  margin-top: 5px;
+  opacity: 0.7;
+}
+
+/* ===== SKILLS SECTION ===== */
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 25px;
+}
+
+.skill-category {
+  opacity: 0;
+}
+
+.skill-category-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--electric-blue);
+  margin-bottom: 20px;
+  text-transform: uppercase;
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
+}
+
+.skill-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.skill-name {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-bright);
+}
+
+.skill-bar-container {
+  width: 120px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.skill-bar {
+  height: 100%;
+  border-radius: 2px;
+  width: 0%;
+  transition: width 0.3s;
+}
+
+.skill-bar.pink { background: var(--neon-pink); box-shadow: 0 0 8px var(--neon-pink); }
+.skill-bar.blue { background: var(--electric-blue); box-shadow: 0 0 8px var(--electric-blue); }
+.skill-bar.green { background: var(--acid-green); box-shadow: 0 0 8px var(--acid-green); }
+.skill-bar.purple { background: var(--purple); box-shadow: 0 0 8px var(--purple); }
+
+/* ===== EXPERIENCE SECTION ===== */
+.timeline {
+  position: relative;
+  padding-left: 30px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  background: linear-gradient(180deg, var(--neon-pink), var(--electric-blue), var(--acid-green));
+  opacity: 0.3;
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 40px;
+  opacity: 0;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: -36px;
+  top: 5px;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--neon-pink);
+  box-shadow: 0 0 10px var(--neon-pink), 0 0 20px rgba(255, 45, 149, 0.3);
+}
+
+.timeline-date {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--acid-green);
+  margin-bottom: 8px;
+}
+
+.timeline-role {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-bright);
+  margin-bottom: 4px;
+}
+
+.timeline-company {
+  font-size: 15px;
+  color: var(--electric-blue);
+  margin-bottom: 12px;
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.2);
+}
+
+.timeline-desc {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.timeline-desc li {
+  margin-bottom: 6px;
+  list-style: none;
+  padding-left: 15px;
+  position: relative;
+}
+
+.timeline-desc li::before {
+  content: '>';
+  position: absolute;
+  left: 0;
+  color: var(--neon-pink);
+  font-family: monospace;
+}
+
+/* ===== PROJECTS SECTION ===== */
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 25px;
+}
+
+.project-card {
+  opacity: 0;
+}
+
+.project-card .project-visual {
+  height: 160px;
+  background: linear-gradient(135deg, rgba(255, 45, 149, 0.1), rgba(0, 240, 255, 0.1));
+  border-bottom: 1px solid rgba(0, 240, 255, 0.1);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.project-visual .project-icon {
+  font-size: 48px;
+  opacity: 0.6;
+}
+
+.project-visual::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 100%; height: 2px;
+  background: linear-gradient(90deg, var(--neon-pink), var(--electric-blue));
+  box-shadow: 0 0 10px var(--neon-pink);
+}
+
+.project-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-bright);
+  margin-bottom: 8px;
+}
+
+.project-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.project-tag {
+  font-size: 11px;
+  letter-spacing: 1px;
+  padding: 3px 10px;
+  border: 1px solid rgba(176, 38, 255, 0.3);
+  border-radius: 2px;
+  color: var(--purple);
+  text-transform: uppercase;
+}
+
+.project-desc {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+/* ===== CONTACT SECTION ===== */
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 25px;
+}
+
+.contact-item {
+  text-align: center;
+  padding: 25px;
+  border: 1px solid rgba(0, 240, 255, 0.15);
+  border-radius: 4px;
+  background: var(--card-bg);
+  opacity: 0;
+  transition: all 0.3s;
+}
+
+.contact-item:hover {
+  border-color: var(--neon-pink);
+  box-shadow: 0 0 20px rgba(255, 45, 149, 0.2);
+  transform: translateY(-3px);
+}
+
+.contact-icon {
+  font-size: 28px;
+  margin-bottom: 10px;
+  display: block;
+}
+
+.contact-label {
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--electric-blue);
+  margin-bottom: 6px;
+}
+
+.contact-value {
+  font-size: 15px;
+  color: var(--text-bright);
+  font-weight: 500;
+}
+
+/* ===== FOOTER ===== */
+.footer {
+  text-align: center;
+  padding: 40px 0;
+  border-top: 1px solid rgba(0, 240, 255, 0.1);
+  margin-top: 40px;
+}
+
+.footer-text {
+  font-family: 'Rajdhani', monospace;
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: var(--text);
+  opacity: 0.4;
+}
+
+.footer-glitch {
+  color: var(--neon-pink);
+  text-shadow: 0 0 5px var(--neon-pink);
+}
+
+/* ===== GLITCH TRANSITION OVERLAY ===== */
+.glitch-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 0;
+}
+
+.glitch-overlay .line {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--neon-pink);
+  opacity: 0.5;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .hero-title { font-size: clamp(36px, 10vw, 60px); }
+  .section { padding: 60px 0; }
+  .neon-card { padding: 20px; }
+  .about-stats { grid-template-columns: repeat(2, 1fr); }
+  .skills-grid { grid-template-columns: 1fr; }
+  .projects-grid { grid-template-columns: 1fr; }
+  .contact-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- Scanline Overlay -->
+<div class="scanline-overlay"></div>
+<div class="scanline-bar" id="scanBar"></div>
+
+<!-- Glitch Transition Overlay -->
+<div class="glitch-overlay" id="glitchOverlay"></div>
+
+<!-- Circuit Board Background -->
+<svg class="circuit-bg" id="circuitBg" viewBox="0 0 1200 800" preserveAspectRatio="none">
+  <path class="circuit-path" d="M 0,400 L 100,400 L 100,200 L 250,200 L 250,350 L 400,350 L 400,100 L 550,100 L 550,300 L 700,300 L 700,150 L 850,150 L 850,400 L 1000,400 L 1000,250 L 1200,250" />
+  <path class="circuit-path" d="M 0,600 L 150,600 L 150,450 L 300,450 L 300,550 L 500,550 L 500,350 L 650,350 L 650,500 L 800,500 L 800,600 L 950,600 L 950,450 L 1100,450 L 1100,600 L 1200,600" />
+  <path class="circuit-path" d="M 0,100 L 200,100 L 200,300 L 350,300 L 350,50 L 500,50" />
+  <path class="circuit-path" d="M 700,500 L 700,700 L 900,700 L 900,550 L 1050,550 L 1050,700 L 1200,700" />
+  <path class="circuit-path" d="M 50,800 L 50,650 L 200,650 L 200,750 L 400,750" />
+  <!-- Circuit nodes -->
+  <circle cx="100" cy="400" r="3" fill="#00f0ff" opacity="0.3" />
+  <circle cx="250" cy="200" r="3" fill="#00f0ff" opacity="0.3" />
+  <circle cx="400" cy="350" r="3" fill="#00f0ff" opacity="0.3" />
+  <circle cx="550" cy="100" r="3" fill="#00f0ff" opacity="0.3" />
+  <circle cx="700" cy="300" r="3" fill="#00f0ff" opacity="0.3" />
+  <circle cx="850" cy="150" r="3" fill="#00f0ff" opacity="0.3" />
+  <circle cx="1000" cy="400" r="3" fill="#00f0ff" opacity="0.3" />
+  <circle cx="150" cy="600" r="3" fill="#ff2d95" opacity="0.3" />
+  <circle cx="300" cy="450" r="3" fill="#ff2d95" opacity="0.3" />
+  <circle cx="500" cy="550" r="3" fill="#ff2d95" opacity="0.3" />
+  <circle cx="650" cy="350" r="3" fill="#ff2d95" opacity="0.3" />
+  <circle cx="800" cy="500" r="3" fill="#ff2d95" opacity="0.3" />
+  <circle cx="950" cy="600" r="3" fill="#ff2d95" opacity="0.3" />
+  <circle cx="1100" cy="450" r="3" fill="#39ff14" opacity="0.3" />
+</svg>
+
+<!-- Neon Grid Floor -->
+<div class="neon-grid"></div>
+
+<!-- Boot Screen -->
+<div class="boot-screen" id="bootScreen">
+  <div class="boot-text" id="bootText"></div>
+</div>
+
+<!-- Main Content -->
+<div class="container" id="mainContent" style="opacity: 0;">
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-subtitle" id="heroSubtitle">// SYSTEM INITIALIZED</div>
+    <h1 class="hero-title" id="heroTitle" data-text="ALEX_CHEN">ALEX_CHEN</h1>
+    <div class="hero-role" id="heroRole">Game Developer // Creative Coder</div>
+    <div class="hero-divider" id="heroDivider"></div>
+    <div class="hero-status" id="heroStatus">
+      <span class="status-dot"></span>
+      <span>STATUS: AVAILABLE FOR HIRE</span>
+    </div>
+    <div class="scroll-indicator" id="scrollIndicator">
+      <span>Scroll Down</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section" id="about">
+    <div class="section-header">
+      <span class="section-tag">&lt;SECTION_01&gt;</span>
+      <div class="section-line"></div>
+    </div>
+    <h2 class="section-title">
+      ABOUT<span class="neon-underline"></span>
+    </h2>
+    <div class="neon-card">
+      <div class="card-corner tl"></div>
+      <div class="card-corner tr"></div>
+      <div class="card-corner bl"></div>
+      <div class="card-corner br"></div>
+      <p class="about-text">
+        I'm a <span class="highlight">game developer</span> and creative coder with a deep passion for building immersive interactive experiences. From <span class="highlight">shader art</span> to real-time audio-visual systems, I specialize in pushing the boundaries of what's possible at the intersection of <span class="highlight">technology and art</span>.
+      </p>
+      <p class="about-text" style="margin-top: 15px;">
+        With 6+ years of experience spanning <span class="highlight">Unreal Engine</span> and <span class="highlight">Unity</span>, I've shipped titles across PC, console, and experimental installations. My work lives where code meets creativity -- procedural worlds, generative visuals, and gameplay systems that surprise and delight.
+      </p>
+      <div class="about-stats">
+        <div class="stat-box">
+          <div class="stat-number">6+</div>
+          <div class="stat-label">Years Exp</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number">15+</div>
+          <div class="stat-label">Projects</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number">3</div>
+          <div class="stat-label">Shipped Titles</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number">2</div>
+          <div class="stat-label">Awards</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section class="section" id="skills">
+    <div class="section-header">
+      <span class="section-tag">&lt;SECTION_02&gt;</span>
+      <div class="section-line"></div>
+    </div>
+    <h2 class="section-title">
+      SKILLS<span class="neon-underline"></span>
+    </h2>
+    <div class="skills-grid">
+      <div class="neon-card skill-category">
+        <div class="card-corner tl"></div>
+        <div class="card-corner tr"></div>
+        <div class="card-corner bl"></div>
+        <div class="card-corner br"></div>
+        <div class="skill-category-title">// Engine & Frameworks</div>
+        <div class="skill-item">
+          <span class="skill-name">Unreal Engine 5</span>
+          <div class="skill-bar-container"><div class="skill-bar pink" data-width="95"></div></div>
+        </div>
+        <div class="skill-item">
+          <span class="skill-name">Unity / C#</span>
+          <div class="skill-bar-container"><div class="skill-bar blue" data-width="88"></div></div>
+        </div>
+        <div class="skill-item">
+          <span class="skill-name">C++</span>
+          <div class="skill-bar-container"><div class="skill-bar pink" data-width="90"></div></div>
+        </div>
+        <div class="skill-item">
+          <span class="skill-name">Three.js / WebGL</span>
+          <div class="skill-bar-container"><div class="skill-bar purple" data-width="75"></div></div>
+        </div>
+      </div>
+      <div class="neon-card skill-category">
+        <div class="card-corner tl"></div>
+        <div class="card-corner tr"></div>
+        <div class="card-corner bl"></div>
+        <div class="card-corner br"></div>
+        <div class="skill-category-title">// Creative & Visual</div>
+        <div class="skill-item">
+          <span class="skill-name">Shader Art / GLSL</span>
+          <div class="skill-bar-container"><div class="skill-bar green" data-width="92"></div></div>
+        </div>
+        <div class="skill-item">
+          <span class="skill-name">Creative Coding</span>
+          <div class="skill-bar-container"><div class="skill-bar green" data-width="85"></div></div>
+        </div>
+        <div class="skill-item">
+          <span class="skill-name">Procedural Generation</span>
+          <div class="skill-bar-container"><div class="skill-bar blue" data-width="80"></div></div>
+        </div>
+        <div class="skill-item">
+          <span class="skill-name">Audio Design</span>
+          <div class="skill-bar-container"><div class="skill-bar purple" data-width="70"></div></div>
+        </div>
+      </div>
+      <div class="neon-card skill-category">
+        <div class="card-corner tl"></div>
+        <div class="card-corner tr"></div>
+        <div class="card-corner bl"></div>
+        <div class="card-corner br"></div>
+        <div class="skill-category-title">// Tools & Pipeline</div>
+        <div class="skill-item">
+          <span class="skill-name">Houdini</span>
+          <div class="skill-bar-container"><div class="skill-bar pink" data-width="78"></div></div>
+        </div>
+        <div class="skill-item">
+          <span class="skill-name">Substance Designer</span>
+          <div class="skill-bar-container"><div class="skill-bar blue" data-width="82"></div></div>
+        </div>
+        <div class="skill-item">
+          <span class="skill-name">FMOD / Wwise</span>
+          <div class="skill-bar-container"><div class="skill-bar green" data-width="73"></div></div>
+        </div>
+        <div class="skill-item">
+          <span class="skill-name">Git / Perforce</span>
+          <div class="skill-bar-container"><div class="skill-bar purple" data-width="90"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section class="section" id="experience">
+    <div class="section-header">
+      <span class="section-tag">&lt;SECTION_03&gt;</span>
+      <div class="section-line"></div>
+    </div>
+    <h2 class="section-title">
+      EXPERIENCE<span class="neon-underline"></span>
+    </h2>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="neon-card">
+          <div class="card-corner tl"></div>
+          <div class="card-corner tr"></div>
+          <div class="card-corner bl"></div>
+          <div class="card-corner br"></div>
+          <div class="timeline-date">2022.01 -- PRESENT</div>
+          <div class="timeline-role">Senior Game Developer</div>
+          <div class="timeline-company">Neon Vault Studios // Shanghai</div>
+          <ul class="timeline-desc">
+            <li>Lead developer on unannounced AAA cyberpunk RPG title built in Unreal Engine 5</li>
+            <li>Designed and implemented procedural city generation system using Houdini Engine integration</li>
+            <li>Created custom shader pipeline for real-time neon lighting with 40% performance gain</li>
+            <li>Mentored team of 4 junior developers on C++ best practices and engine architecture</li>
+          </ul>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background: var(--electric-blue); box-shadow: 0 0 10px var(--electric-blue);"></div>
+        <div class="neon-card">
+          <div class="card-corner tl"></div>
+          <div class="card-corner tr"></div>
+          <div class="card-corner bl"></div>
+          <div class="card-corner br"></div>
+          <div class="timeline-date">2019.06 -- 2021.12</div>
+          <div class="timeline-role">Gameplay Programmer</div>
+          <div class="timeline-company">Pixel Drift Games // Shenzhen</div>
+          <ul class="timeline-desc">
+            <li>Core gameplay programmer on "Chromatic Drift" (Steam, 2021) -- 50K+ copies sold</li>
+            <li>Built audio-reactive visual system using custom FMOD integration and compute shaders</li>
+            <li>Developed enemy AI behavior trees and procedural level generation algorithms</li>
+            <li>Optimized rendering pipeline achieving stable 120fps on mid-range hardware</li>
+          </ul>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background: var(--acid-green); box-shadow: 0 0 10px var(--acid-green);"></div>
+        <div class="neon-card">
+          <div class="card-corner tl"></div>
+          <div class="card-corner tr"></div>
+          <div class="card-corner bl"></div>
+          <div class="card-corner br"></div>
+          <div class="timeline-date">2017.07 -- 2019.05</div>
+          <div class="timeline-role">Creative Technologist</div>
+          <div class="timeline-company">VOID Collective // Beijing</div>
+          <ul class="timeline-desc">
+            <li>Created interactive art installations combining Unity, Arduino, and projection mapping</li>
+            <li>Developed real-time shader visualizer for live music performances at major festivals</li>
+            <li>Built experimental VR experience showcased at ChinaJoy 2018 Indie Booth</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section class="section" id="projects">
+    <div class="section-header">
+      <span class="section-tag">&lt;SECTION_04&gt;</span>
+      <div class="section-line"></div>
+    </div>
+    <h2 class="section-title">
+      PROJECTS<span class="neon-underline"></span>
+    </h2>
+    <div class="projects-grid">
+      <div class="neon-card project-card">
+        <div class="card-corner tl"></div>
+        <div class="card-corner tr"></div>
+        <div class="card-corner bl"></div>
+        <div class="card-corner br"></div>
+        <div class="project-visual">
+          <span class="project-icon">&#x2394;</span>
+        </div>
+        <div style="padding: 20px 0 0;">
+          <div class="project-title">CHROMATIC DRIFT</div>
+          <div class="project-tags">
+            <span class="project-tag">Unity</span>
+            <span class="project-tag">C#</span>
+            <span class="project-tag">Steam</span>
+          </div>
+          <p class="project-desc">A rhythm-driven racing game where the world transforms based on music. Features procedurally generated tracks, custom audio analysis engine, and 8-player online multiplayer. Released on Steam with 92% positive reviews.</p>
+        </div>
+      </div>
+      <div class="neon-card project-card">
+        <div class="card-corner tl"></div>
+        <div class="card-corner tr"></div>
+        <div class="card-corner bl"></div>
+        <div class="card-corner br"></div>
+        <div class="project-visual" style="background: linear-gradient(135deg, rgba(176, 38, 255, 0.1), rgba(57, 255, 20, 0.1));">
+          <span class="project-icon">&#x25C8;</span>
+        </div>
+        <div style="padding: 20px 0 0;">
+          <div class="project-title">VOID GARDEN</div>
+          <div class="project-tags">
+            <span class="project-tag">Unreal 5</span>
+            <span class="project-tag">Niagara</span>
+            <span class="project-tag">Installation</span>
+          </div>
+          <p class="project-desc">Interactive generative art installation where visitors grow digital bioluminescent plants through movement. Uses depth camera input, Niagara particle systems, and custom compute shaders for real-time simulation of 100K+ particles.</p>
+        </div>
+      </div>
+      <div class="neon-card project-card">
+        <div class="card-corner tl"></div>
+        <div class="card-corner tr"></div>
+        <div class="card-corner bl"></div>
+        <div class="card-corner br"></div>
+        <div class="project-visual" style="background: linear-gradient(135deg, rgba(57, 255, 20, 0.1), rgba(0, 240, 255, 0.1));">
+          <span class="project-icon">&#x2609;</span>
+        </div>
+        <div style="padding: 20px 0 0;">
+          <div class="project-title">SYNTH NEURAL</div>
+          <div class="project-tags">
+            <span class="project-tag">GLSL</span>
+            <span class="project-tag">WebGL</span>
+            <span class="project-tag">Audio</span>
+          </div>
+          <p class="project-desc">Real-time audio-reactive shader art platform. Users upload music and watch custom GLSL fragment shaders respond to frequency analysis. Features a community gallery with 500+ user-created visual presets and live coding mode.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="section" id="contact">
+    <div class="section-header">
+      <span class="section-tag">&lt;SECTION_05&gt;</span>
+      <div class="section-line"></div>
+    </div>
+    <h2 class="section-title">
+      CONNECT<span class="neon-underline"></span>
+    </h2>
+    <div class="contact-grid">
+      <div class="contact-item">
+        <span class="contact-icon">&#x2709;</span>
+        <div class="contact-label">Email</div>
+        <div class="contact-value">alex@neonvault.dev</div>
+      </div>
+      <div class="contact-item">
+        <span class="contact-icon">&#x261B;</span>
+        <div class="contact-label">GitHub</div>
+        <div class="contact-value">github.com/alexchen-dev</div>
+      </div>
+      <div class="contact-item">
+        <span class="contact-icon">&#x260E;</span>
+        <div class="contact-label">Twitter / X</div>
+        <div class="contact-value">@alexchen_creative</div>
+      </div>
+      <div class="contact-item">
+        <span class="contact-icon">&#x25A3;</span>
+        <div class="contact-label">Portfolio</div>
+        <div class="contact-value">alexchen.dev</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-text">
+      &lt;/END_TRANSMISSION&gt; &mdash; DESIGNED WITH <span class="footer-glitch">&lt;GLITCH&gt;</span> &mdash; &copy; 2024 ALEX_CHEN
+    </div>
+  </div>
+</div>
+
+<!-- GSAP -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+<script>
+// ===== Register Plugin =====
+gsap.registerPlugin(ScrollTrigger);
+
+// ===== Boot Sequence =====
+(function bootSequence() {
+  const bootScreen = document.getElementById('bootScreen');
+  const bootText = document.getElementById('bootText');
+  const lines = [
+    '[SYSTEM] Initializing neural interface...',
+    '[BIOS] Loading kernel modules... OK',
+    '[GPU] NVIDIA RTX 4090 detected',
+    '[NET] Establishing encrypted connection... OK',
+    '[MEM] 32GB VRAM allocated',
+    '[SYS] Loading ALEX_CHEN profile...',
+    '[DONE] System online. Welcome, user.',
+  ];
+
+  let lineIndex = 0;
+  let charIndex = 0;
+  let currentLine = '';
+
+  gsap.to(bootText, { autoAlpha: 1, duration: 0.3 });
+
+  function typeLine() {
+    if (lineIndex >= lines.length) {
+      // Boot complete - fade out
+      setTimeout(() => {
+        gsap.to(bootScreen, {
+          autoAlpha: 0,
+          duration: 0.6,
+          onComplete: () => {
+            bootScreen.style.display = 'none';
+            initMainAnimations();
+          }
+        });
+      }, 400);
+      return;
+    }
+
+    const line = lines[lineIndex];
+    if (charIndex < line.length) {
+      currentLine += line[charIndex];
+      bootText.innerHTML = lines.slice(0, lineIndex).map(l => '<span>' + l + '</span>').join('') +
+        (lineIndex < lines.length ? '<span>' + currentLine + '<span class="boot-cursor"></span></span>' : '');
+      charIndex++;
+      setTimeout(typeLine, 15 + Math.random() * 25);
+    } else {
+      currentLine = '';
+      lineIndex++;
+      charIndex = 0;
+      setTimeout(typeLine, 200);
+    }
+  }
+
+  setTimeout(typeLine, 500);
+})();
+
+// ===== Main Animations =====
+function initMainAnimations() {
+  const mainContent = document.getElementById('mainContent');
+
+  // Reveal main content
+  gsap.to(mainContent, { autoAlpha: 1, duration: 0.5 });
+
+  // ===== HERO ENTRANCE =====
+  const heroTl = gsap.timeline({ delay: 0.2 });
+  heroTl
+    .to('#heroSubtitle', { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power2.out' })
+    .fromTo('#heroTitle', { autoAlpha: 0, scale: 1.2 }, { autoAlpha: 1, scale: 1, duration: 0.8, ease: 'back.out(1.7)' }, '-=0.3')
+    .to('#heroRole', { autoAlpha: 1, duration: 0.6 }, '-=0.4')
+    .to('#heroDivider', { autoAlpha: 1, width: 200, duration: 0.6 }, '-=0.3')
+    .to('#heroStatus', { autoAlpha: 1, duration: 0.5 }, '-=0.2')
+    .to('#scrollIndicator', { autoAlpha: 0.6, duration: 0.5 }, '-=0.1');
+
+  // ===== HERO TITLE GLITCH LOOP =====
+  const glitchTl = gsap.timeline({ repeat: -1, repeatDelay: 3, delay: 2 });
+  glitchTl
+    .to('#heroTitle', { x: -4, skewX: 5, duration: 0.05 })
+    .to('#heroTitle', { x: 5, skewX: -3, color: '#00f0ff', duration: 0.05 })
+    .to('#heroTitle', { x: -2, skewX: 4, color: '#ff2d95', duration: 0.05 })
+    .to('#heroTitle', { x: 4, skewX: -5, color: '#39ff14', duration: 0.05 })
+    .to('#heroTitle', { x: 0, skewX: 0, color: '#eaeaf0', duration: 0.05 })
+    .to('#heroTitle', { x: 3, skewX: 2, duration: 0.03 })
+    .to('#heroTitle', { x: 0, skewX: 0, duration: 0.03 });
+
+  // ===== NEON FLICKER on subtitle =====
+  const flickerTl = gsap.timeline({ repeat: -1, repeatDelay: 5, delay: 2 });
+  flickerTl
+    .to('#heroSubtitle', { autoAlpha: 0.5, duration: 0.05 })
+    .to('#heroSubtitle', { autoAlpha: 1, duration: 0.05 })
+    .to('#heroSubtitle', { autoAlpha: 0.7, duration: 0.05 })
+    .to('#heroSubtitle', { autoAlpha: 0.3, duration: 0.05 })
+    .to('#heroSubtitle', { autoAlpha: 1, duration: 0.1 });
+
+  // ===== SCANLINE BAR ANIMATION =====
+  gsap.to('#scanBar', {
+    y: window.innerHeight,
+    duration: 4,
+    repeat: -1,
+    ease: 'none'
+  });
+
+  // ===== CIRCUIT BOARD PATH DRAW =====
+  document.querySelectorAll('.circuit-path').forEach((path, i) => {
+    const length = path.getTotalLength();
+    gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
+    gsap.to(path, {
+      strokeDashoffset: 0,
+      duration: 3,
+      delay: 0.5 + i * 0.3,
+      ease: 'power2.inOut',
+      repeat: -1,
+      yoyo: true,
+      repeatDelay: 4
+    });
+  });
+
+  // ===== SCROLL TRIGGERED ANIMATIONS =====
+
+  // Section titles entrance
+  document.querySelectorAll('.section-title').forEach(title => {
+    gsap.fromTo(title,
+      { autoAlpha: 0, x: -30 },
+      {
+        autoAlpha: 1, x: 0, duration: 0.8,
+        scrollTrigger: {
+          trigger: title,
+          start: 'top 85%',
+          toggleActions: 'play none none none'
+        }
+      }
+    );
+  });
+
+  // Section tags
+  document.querySelectorAll('.section-tag').forEach(tag => {
+    gsap.fromTo(tag,
+      { autoAlpha: 0, x: -20 },
+      {
+        autoAlpha: 0.7, x: 0, duration: 0.6,
+        scrollTrigger: {
+          trigger: tag,
+          start: 'top 85%',
+          toggleActions: 'play none none none'
+        }
+      }
+    );
+  });
+
+  // Stat boxes entrance
+  document.querySelectorAll('.stat-box').forEach((box, i) => {
+    gsap.fromTo(box,
+      { autoAlpha: 0, y: 30, scale: 0.9 },
+      {
+        autoAlpha: 1, y: 0, scale: 1, duration: 0.5,
+        delay: i * 0.1,
+        scrollTrigger: {
+          trigger: box,
+          start: 'top 90%',
+          toggleActions: 'play none none none'
+        }
+      }
+    );
+  });
+
+  // Skill categories entrance
+  document.querySelectorAll('.skill-category').forEach((cat, i) => {
+    gsap.fromTo(cat,
+      { autoAlpha: 0, skewX: 10, scale: 0.9 },
+      {
+        autoAlpha: 1, skewX: 0, scale: 1, duration: 0.7,
+        delay: i * 0.15,
+        scrollTrigger: {
+          trigger: cat,
+          start: 'top 85%',
+          toggleActions: 'play none none none'
+        }
+      }
+    );
+  });
+
+  // Skill bars fill
+  document.querySelectorAll('.skill-bar').forEach(bar => {
+    const targetWidth = bar.getAttribute('data-width');
+    gsap.to(bar, {
+      width: targetWidth + '%',
+      duration: 1.2,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: bar,
+        start: 'top 90%',
+        toggleActions: 'play none none none'
+      }
+    });
+  });
+
+  // Timeline items entrance
+  document.querySelectorAll('.timeline-item').forEach((item, i) => {
+    gsap.fromTo(item,
+      { autoAlpha: 0, x: -40 },
+      {
+        autoAlpha: 1, x: 0, duration: 0.7,
+        delay: i * 0.15,
+        scrollTrigger: {
+          trigger: item,
+          start: 'top 85%',
+          toggleActions: 'play none none none'
+        }
+      }
+    );
+  });
+
+  // Project cards entrance
+  document.querySelectorAll('.project-card').forEach((card, i) => {
+    gsap.fromTo(card,
+      { autoAlpha: 0, skewX: 8, y: 40, scale: 0.9 },
+      {
+        autoAlpha: 1, skewX: 0, y: 0, scale: 1, duration: 0.7,
+        delay: i * 0.15,
+        scrollTrigger: {
+          trigger: card,
+          start: 'top 85%',
+          toggleActions: 'play none none none'
+        }
+      }
+    );
+  });
+
+  // Contact items entrance
+  document.querySelectorAll('.contact-item').forEach((item, i) => {
+    gsap.fromTo(item,
+      { autoAlpha: 0, y: 30, scale: 0.9 },
+      {
+        autoAlpha: 1, y: 0, scale: 1, duration: 0.5,
+        delay: i * 0.1,
+        scrollTrigger: {
+          trigger: item,
+          start: 'top 85%',
+          toggleActions: 'play none none none'
+        }
+      }
+    );
+  });
+
+  // ===== SCROLL GLITCH EFFECT =====
+  const sections = document.querySelectorAll('.section');
+  sections.forEach(section => {
+    ScrollTrigger.create({
+      trigger: section,
+      start: 'top 60%',
+      onEnter: () => triggerGlitch(),
+      onEnterBack: () => triggerGlitch()
+    });
+  });
+
+  function triggerGlitch() {
+    const overlay = document.getElementById('glitchOverlay');
+    const glitchTl = gsap.timeline();
+    glitchTl
+      .set(overlay, { autoAlpha: 1 })
+      .to(overlay, { autoAlpha: 0, duration: 0.15 })
+      .to('body', { x: -3, duration: 0.03 })
+      .to('body', { x: 5, duration: 0.03 })
+      .to('body', { x: -2, duration: 0.03 })
+      .to('body', { x: 0, duration: 0.03 });
+
+    // Brief color shift on main content
+    gsap.to('#mainContent', {
+      filter: 'hue-rotate(30deg)',
+      duration: 0.05,
+      onComplete: () => {
+        gsap.to('#mainContent', { filter: 'hue-rotate(0deg)', duration: 0.05 });
+      }
+    });
+  }
+
+  // ===== NEON CARD GLOW ON HOVER (GSAP enhanced) =====
+  document.querySelectorAll('.neon-card').forEach(card => {
+    card.addEventListener('mouseenter', () => {
+      gsap.to(card, {
+        boxShadow: '0 0 20px rgba(0, 240, 255, 0.15), inset 0 0 20px rgba(0, 240, 255, 0.03)',
+        duration: 0.3
+      });
+    });
+    card.addEventListener('mouseleave', () => {
+      gsap.to(card, {
+        boxShadow: 'none',
+        duration: 0.3
+      });
+    });
+  });
+
+  // ===== PARALLAX ON NEON GRID =====
+  gsap.to('.neon-grid', {
+    y: 100,
+    scrollTrigger: {
+      trigger: 'body',
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: 1
+    }
+  });
+
+  // ===== HERO PARALLAX =====
+  gsap.to('#heroTitle', {
+    y: 80,
+    scrollTrigger: {
+      trigger: '#hero',
+      start: 'top top',
+      end: 'bottom top',
+      scrub: 1
+    }
+  });
+
+  // ===== FLOATING PARTICLE EFFECT (simple) =====
+  const particleContainer = document.createElement('div');
+  particleContainer.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden;';
+  document.body.appendChild(particleContainer);
+
+  for (let i = 0; i < 20; i++) {
+    const particle = document.createElement('div');
+    const size = 2 + Math.random() * 3;
+    const colors = ['#ff2d95', '#00f0ff', '#39ff14', '#b026ff'];
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    particle.style.cssText = `
+      position: absolute;
+      width: ${size}px;
+      height: ${size}px;
+      background: ${color};
+      border-radius: 50%;
+      box-shadow: 0 0 ${size * 3}px ${color};
+      left: ${Math.random() * 100}%;
+      top: ${Math.random() * 100}%;
+      opacity: 0;
+    `;
+    particleContainer.appendChild(particle);
+
+    gsap.to(particle, {
+      y: -100 - Math.random() * 200,
+      x: (Math.random() - 0.5) * 50,
+      autoAlpha: 0.6,
+      duration: 5 + Math.random() * 10,
+      repeat: -1,
+      delay: Math.random() * 5,
+      ease: 'none',
+      onRepeat: function() {
+        gsap.set(particle, {
+          x: 0,
+          y: 0,
+          left: Math.random() * 100 + '%',
+          top: 100 + '%'
+        });
+      }
+    });
+  }
+
+  // ===== NUMBER COUNTER ANIMATION =====
+  document.querySelectorAll('.stat-number').forEach(num => {
+    const text = num.textContent;
+    const number = parseInt(text);
+    const suffix = text.replace(/[0-9]/g, '');
+    const counter = { val: 0 };
+
+    ScrollTrigger.create({
+      trigger: num,
+      start: 'top 90%',
+      once: true,
+      onEnter: () => {
+        gsap.to(counter, {
+          val: number,
+          duration: 1.5,
+          ease: 'power2.out',
+          onUpdate: () => {
+            num.textContent = Math.round(counter.val) + suffix;
+          }
+        });
+      }
+    });
+  });
+}
+</script>
+</body>
+</html>

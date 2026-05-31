@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alex Chen - Terminal</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --green: #00ff00;
+    --green-dim: #00aa00;
+    --green-dark: #004400;
+    --green-glow: rgba(0, 255, 0, 0.15);
+    --bg: #0a0a0a;
+    --bg-light: #111111;
+    --amber: #ffaa00;
+    --red: #ff3333;
+    --cyan: #00ffff;
+    --white: #cccccc;
+    --gray: #666666;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg);
+    font-family: 'Fira Code', 'Courier New', monospace;
+    color: var(--green);
+    overflow: hidden;
+  }
+
+  /* Matrix rain canvas */
+  #matrix-canvas {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    opacity: 0.12;
+    pointer-events: none;
+  }
+
+  /* Scanline overlay */
+  .scanlines {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.15) 0px,
+      rgba(0, 0, 0, 0.15) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
+
+  /* CRT flicker */
+  .crt-flicker {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    animation: flicker 0.15s infinite;
+    opacity: 0;
+  }
+  @keyframes flicker {
+    0% { opacity: 0; }
+    5% { opacity: 0.02; background: rgba(0, 255, 0, 0.01); }
+    10% { opacity: 0; }
+    92% { opacity: 0; }
+    93% { opacity: 0.03; background: rgba(0, 255, 0, 0.02); }
+    100% { opacity: 0; }
+  }
+
+  /* Terminal window */
+  .terminal-window {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Title bar */
+  .terminal-titlebar {
+    background: var(--bg-light);
+    border-bottom: 1px solid var(--green-dark);
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    user-select: none;
+  }
+  .titlebar-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .dot-red { background: #ff5f56; }
+  .dot-yellow { background: #ffbd2e; }
+  .dot-green { background: #27c93f; }
+  .titlebar-text {
+    flex: 1;
+    text-align: center;
+    color: var(--gray);
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+
+  /* Command buttons bar */
+  .command-bar {
+    background: var(--bg-light);
+    border-bottom: 1px solid var(--green-dark);
+    padding: 6px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .cmd-btn {
+    background: transparent;
+    border: 1px solid var(--green-dark);
+    color: var(--green-dim);
+    font-family: 'Fira Code', monospace;
+    font-size: 12px;
+    padding: 3px 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border-radius: 2px;
+  }
+  .cmd-btn:hover, .cmd-btn:focus {
+    background: var(--green-dark);
+    color: var(--green);
+    border-color: var(--green);
+    text-shadow: 0 0 8px var(--green-glow);
+    outline: none;
+  }
+  .cmd-btn.active {
+    background: var(--green-dark);
+    color: var(--green);
+    border-color: var(--green);
+    box-shadow: 0 0 10px var(--green-glow);
+  }
+
+  /* Terminal body */
+  .terminal-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+    font-size: 14px;
+    line-height: 1.7;
+    scrollbar-width: thin;
+    scrollbar-color: var(--green-dark) var(--bg);
+  }
+  .terminal-body::-webkit-scrollbar { width: 6px; }
+  .terminal-body::-webkit-scrollbar-track { background: var(--bg); }
+  .terminal-body::-webkit-scrollbar-thumb { background: var(--green-dark); border-radius: 3px; }
+  .terminal-body::-webkit-scrollbar-thumb:hover { background: var(--green-dim); }
+
+  /* Output area */
+  #output {
+    min-height: 100%;
+  }
+
+  /* Prompt line */
+  .prompt-line {
+    color: var(--cyan);
+    margin-top: 12px;
+    opacity: 0;
+  }
+  .prompt-user { color: var(--green); }
+  .prompt-at { color: var(--gray); }
+  .prompt-host { color: var(--cyan); }
+  .prompt-path { color: var(--white); }
+  .prompt-symbol { color: var(--green); }
+  .cursor {
+    display: inline-block;
+    width: 8px;
+    height: 16px;
+    background: var(--green);
+    vertical-align: text-bottom;
+    margin-left: 2px;
+    visibility: hidden;
+  }
+
+  /* Output lines */
+  .output-block {
+    margin-bottom: 6px;
+    visibility: hidden;
+  }
+  .output-line {
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  /* Section title */
+  .section-header {
+    color: var(--amber);
+    font-weight: 600;
+    font-size: 15px;
+    margin-top: 8px;
+    margin-bottom: 4px;
+  }
+
+  /* Key-value pairs */
+  .kv-key { color: var(--cyan); }
+  .kv-val { color: var(--green); }
+  .kv-dim { color: var(--gray); }
+  .highlight { color: var(--green); text-shadow: 0 0 6px var(--green-glow); }
+
+  /* Skill bar */
+  .skill-row {
+    display: flex;
+    align-items: center;
+    margin: 5px 0;
+    gap: 10px;
+  }
+  .skill-name {
+    min-width: 120px;
+    text-align: right;
+    color: var(--cyan);
+    font-size: 13px;
+  }
+  .skill-bar-track {
+    flex: 1;
+    max-width: 300px;
+    height: 14px;
+    background: var(--green-dark);
+    border: 1px solid var(--green-dark);
+    border-radius: 1px;
+    overflow: hidden;
+    position: relative;
+  }
+  .skill-bar-fill {
+    height: 100%;
+    background: var(--green);
+    transform-origin: left center;
+    transform: scaleX(0);
+    box-shadow: 0 0 8px var(--green-glow);
+    position: relative;
+  }
+  .skill-bar-fill::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 2px; height: 100%;
+    background: #fff;
+    opacity: 0.6;
+  }
+  .skill-pct {
+    color: var(--green);
+    font-size: 12px;
+    min-width: 36px;
+  }
+
+  /* Project card */
+  .project-card {
+    border-left: 2px solid var(--green-dark);
+    padding-left: 12px;
+    margin: 8px 0;
+  }
+  .project-name {
+    color: var(--amber);
+    font-weight: 600;
+  }
+  .project-desc { color: var(--white); }
+  .project-tech { color: var(--green-dim); font-size: 12px; }
+  .project-link { color: var(--cyan); text-decoration: none; }
+  .project-link:hover { text-decoration: underline; }
+
+  /* Experience block */
+  .exp-block {
+    border-left: 2px solid var(--green-dark);
+    padding-left: 12px;
+    margin: 10px 0;
+  }
+  .exp-role { color: var(--amber); font-weight: 600; }
+  .exp-company { color: var(--cyan); }
+  .exp-date { color: var(--gray); font-size: 12px; }
+  .exp-desc { color: var(--white); }
+
+  /* Contact */
+  .contact-item {
+    margin: 4px 0;
+  }
+
+  /* Help command */
+  .help-cmd { color: var(--cyan); }
+  .help-desc { color: var(--gray); }
+
+  /* Glitch effect on title */
+  .glitch-text {
+    position: relative;
+    display: inline-block;
+  }
+
+  /* Vignette */
+  .vignette {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.6) 100%);
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .terminal-body { font-size: 12px; padding: 10px 12px; }
+    .skill-name { min-width: 80px; font-size: 11px; }
+    .skill-bar-track { max-width: 160px; }
+    .cmd-btn { font-size: 11px; padding: 2px 6px; }
+  }
+
+  /* Typing cursor for inline text */
+  .typing-cursor {
+    display: inline-block;
+    width: 8px;
+    height: 14px;
+    background: var(--green);
+    vertical-align: text-bottom;
+    margin-left: 1px;
+    opacity: 0;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="matrix-canvas"></canvas>
+<div class="scanlines"></div>
+<div class="crt-flicker"></div>
+<div class="vignette"></div>
+
+<div class="terminal-window">
+  <!-- Title bar -->
+  <div class="terminal-titlebar">
+    <span class="titlebar-dot dot-red"></span>
+    <span class="titlebar-dot dot-yellow"></span>
+    <span class="titlebar-dot dot-green"></span>
+    <span class="titlebar-text">visitor@alex-chen: ~/resume</span>
+  </div>
+
+  <!-- Command bar -->
+  <div class="command-bar">
+    <button class="cmd-btn" data-cmd="help" tabindex="0">help</button>
+    <button class="cmd-btn" data-cmd="about" tabindex="0">about</button>
+    <button class="cmd-btn" data-cmd="skills" tabindex="0">skills</button>
+    <button class="cmd-btn" data-cmd="projects" tabindex="0">projects</button>
+    <button class="cmd-btn" data-cmd="experience" tabindex="0">experience</button>
+    <button class="cmd-btn" data-cmd="contact" tabindex="0">contact</button>
+  </div>
+
+  <!-- Terminal body -->
+  <div class="terminal-body" id="terminal-body">
+    <div id="output"></div>
+    <div class="prompt-line" id="prompt-line">
+      <span class="prompt-user">visitor</span><span class="prompt-at">@</span><span class="prompt-host">alex-chen</span><span class="prompt-path">:~$ </span><span id="prompt-cmd"></span><span class="cursor" id="cursor"></span>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script>
+(function() {
+  // ===== DATA =====
+  const DATA = {
+    about: {
+      lines: [
+        { type: 'header', text: '=== SYSTEM IDENTIFICATION ===' },
+        { type: 'blank' },
+        { type: 'kv', key: 'Name', val: 'Alex Chen' },
+        { type: 'kv', key: 'Role', val: 'Senior Backend Engineer' },
+        { type: 'kv', key: 'Location', val: 'Beijing, China' },
+        { type: 'kv', key: 'Experience', val: '8+ years' },
+        { type: 'blank' },
+        { type: 'text', text: '> Passionate about building high-performance distributed systems.' },
+        { type: 'text', text: '> Specializing in microservices architecture and cloud-native infrastructure.' },
+        { type: 'text', text: '> Open source enthusiast and Kubernetes contributor.' },
+        { type: 'text', text: '> Currently exploring Rust for systems programming and WebAssembly.' },
+        { type: 'blank' },
+        { type: 'system', text: '[STATUS] Online | Available for opportunities' },
+      ]
+    },
+    skills: {
+      lines: [
+        { type: 'header', text: '=== SYSTEM DIAGNOSTICS: SKILLS ===' },
+        { type: 'blank' },
+      ],
+      bars: [
+        { name: 'Go', pct: 95 },
+        { name: 'Rust', pct: 85 },
+        { name: 'PostgreSQL', pct: 90 },
+        { name: 'Kubernetes', pct: 80 },
+        { name: 'gRPC', pct: 75 },
+        { name: 'Docker', pct: 92 },
+        { name: 'Redis', pct: 88 },
+        { name: 'Linux', pct: 85 },
+      ],
+      footer: [
+        { type: 'blank' },
+        { type: 'system', text: '[DIAGNOSTIC] All systems nominal. Core competencies: above threshold.' },
+      ]
+    },
+    projects: {
+      lines: [
+        { type: 'header', text: '=== DEPLOYED PROJECTS ===' },
+        { type: 'blank' },
+        { type: 'project', name: 'go-gateway', desc: 'High-performance API gateway written in Go, supporting rate limiting, circuit breaking, and dynamic routing. Handles 100K+ QPS in production.', tech: 'Go / gRPC / etcd / Prometheus', link: 'github.com/alexchen/go-gateway' },
+        { type: 'blank' },
+        { type: 'project', name: 'kv-store', desc: 'Distributed key-value store implemented in Rust, using Raft consensus. Supports MVCC transactions and snapshot isolation.', tech: 'Rust / Tokio / RocksDB / Raft', link: 'github.com/alexchen/kv-store' },
+        { type: 'blank' },
+        { type: 'project', name: 'k8s-autoscaler', desc: 'Custom Kubernetes autoscaler based on real-time message queue depth. Reduces infrastructure cost by 40% through predictive scaling.', tech: 'Go / Kubernetes CRD / NATS / Grafana', link: 'github.com/alexchen/k8s-autoscaler' },
+        { type: 'blank' },
+        { type: 'system', text: '[INFO] More projects available at github.com/alexchen' },
+      ]
+    },
+    experience: {
+      lines: [
+        { type: 'header', text: '=== EXECUTION HISTORY ===' },
+        { type: 'blank' },
+        { type: 'exp', role: 'Senior Backend Engineer', company: 'ByteDance', date: '2021 - Present', desc: 'Led the design of a real-time data pipeline processing 500M+ events daily. Architected microservices migration from monolith, reducing P99 latency from 2s to 120ms. Mentored a team of 6 engineers.' },
+        { type: 'blank' },
+        { type: 'exp', role: 'Backend Engineer', company: 'Alibaba Cloud', date: '2018 - 2021', desc: 'Built core components of the Object Storage Service (OSS) control plane. Optimized metadata indexing, achieving 3x throughput improvement. Contributed to Kubernetes operator for service mesh.' },
+        { type: 'blank' },
+        { type: 'exp', role: 'Software Engineer', company: 'Huawei', date: '2016 - 2018', desc: 'Developed network protocol stack for 5G core network elements. Implemented distributed consensus modules in C++. Participated in 3GPP standardization meetings.' },
+        { type: 'blank' },
+        { type: 'system', text: '[LOG] Full history available upon request.' },
+      ]
+    },
+    contact: {
+      lines: [
+        { type: 'header', text: '=== COMMUNICATION CHANNELS ===' },
+        { type: 'blank' },
+        { type: 'contact', key: 'Email', val: 'alex.chen@example.com' },
+        { type: 'contact', key: 'GitHub', val: 'github.com/alexchen' },
+        { type: 'contact', key: 'LinkedIn', val: 'linkedin.com/in/alexchen' },
+        { type: 'contact', key: 'Twitter', val: '@alexchen_dev' },
+        { type: 'contact', key: 'Blog', val: 'alexchen.dev' },
+        { type: 'blank' },
+        { type: 'system', text: '[READY] Awaiting incoming connection...' },
+      ]
+    },
+    help: {
+      lines: [
+        { type: 'header', text: '=== AVAILABLE COMMANDS ===' },
+        { type: 'blank' },
+        { type: 'help', cmd: 'about', desc: '- Show personal information' },
+        { type: 'help', cmd: 'skills', desc: '- Display technical proficiency' },
+        { type: 'help', cmd: 'projects', desc: '- List open source projects' },
+        { type: 'help', cmd: 'experience', desc: '- Show work history' },
+        { type: 'help', cmd: 'contact', desc: '- Display contact channels' },
+        { type: 'help', cmd: 'help', desc: '- Show this help message' },
+        { type: 'blank' },
+        { type: 'text', text: '> Tip: Click the command buttons above or type in the terminal.' },
+      ]
+    }
+  };
+
+  // ===== ELEMENTS =====
+  const output = document.getElementById('output');
+  const promptLine = document.getElementById('prompt-line');
+  const promptCmd = document.getElementById('prompt-cmd');
+  const cursor = document.getElementById('cursor');
+  const terminalBody = document.getElementById('terminal-body');
+  const cmdBtns = document.querySelectorAll('.cmd-btn');
+
+  let isAnimating = false;
+  let currentCmd = null;
+
+  // ===== MATRIX RAIN =====
+  function initMatrix() {
+    const canvas = document.getElementById('matrix-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%^&*()_+-=[]{}|;:,./<>?~ﾊﾐﾋｰｳｼﾅﾓﾆｻﾜﾂｵﾘｱﾎﾃﾏｹﾒｴｶｷﾑﾕﾗｾﾈｽﾀﾇﾍ';
+    const fontSize = 14;
+    const columns = Math.floor(canvas.width / fontSize);
+    const drops = new Array(columns).fill(1);
+
+    function draw() {
+      ctx.fillStyle = 'rgba(10, 10, 10, 0.05)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#00ff00';
+      ctx.font = fontSize + 'px monospace';
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+
+    setInterval(draw, 50);
+  }
+
+  // ===== CURSOR BLINK =====
+  function startCursorBlink() {
+    gsap.to(cursor, {
+      autoAlpha: 1,
+      duration: 0.5,
+      repeat: -1,
+      yoyo: true,
+      ease: 'steps(1)'
+    });
+  }
+
+  // ===== BUILD HTML FOR LINE =====
+  function buildLine(data) {
+    switch (data.type) {
+      case 'header':
+        return `<div class="output-line section-header"><span class="glitch-text">${escapeHtml(data.text)}</span></div>`;
+      case 'blank':
+        return `<div class="output-line">&nbsp;</div>`;
+      case 'kv':
+        return `<div class="output-line"><span class="kv-dim">  </span><span class="kv-key">${escapeHtml(data.key)}</span><span class="kv-dim"> : </span><span class="kv-val">${escapeHtml(data.val)}</span></div>`;
+      case 'text':
+        return `<div class="output-line">${escapeHtml(data.text)}</div>`;
+      case 'system':
+        return `<div class="output-line"><span class="kv-dim">┌─[</span><span style="color:var(--green)">SYSTEM</span><span class="kv-dim">]</span>\n<span class="kv-dim">└─</span><span style="color:var(--green-dim)"> ${escapeHtml(data.text)}</span></div>`;
+      case 'help':
+        return `<div class="output-line">  <span class="help-cmd">${escapeHtml(data.cmd)}</span> <span class="help-desc">${escapeHtml(data.desc)}</span></div>`;
+      case 'contact':
+        return `<div class="output-line contact-item"><span class="kv-dim">  </span><span class="kv-key">${escapeHtml(data.key)}</span><span class="kv-dim"> : </span><span class="kv-val">${escapeHtml(data.val)}</span></div>`;
+      case 'project':
+        return `<div class="project-card"><div class="output-line project-name">▸ ${escapeHtml(data.name)}</div><div class="output-line project-desc">${escapeHtml(data.desc)}</div><div class="output-line project-tech">[${escapeHtml(data.tech)}]</div><div class="output-line"><span class="kv-dim">  └─ </span><a href="https://${escapeHtml(data.link)}" class="project-link" target="_blank">${escapeHtml(data.link)}</a></div></div>`;
+      case 'exp':
+        return `<div class="exp-block"><div class="output-line exp-role">▸ ${escapeHtml(data.role)}</div><div class="output-line"><span class="exp-company">${escapeHtml(data.company)}</span> <span class="exp-date">// ${escapeHtml(data.date)}</span></div><div class="output-line exp-desc">${escapeHtml(data.desc)}</div></div>`;
+      default:
+        return `<div class="output-line">${escapeHtml(data.text || '')}</div>`;
+    }
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // ===== BUILD SKILL BARS HTML =====
+  function buildSkillBars(bars) {
+    return bars.map(b => `
+      <div class="skill-row">
+        <span class="skill-name">${escapeHtml(b.name)}</span>
+        <div class="skill-bar-track">
+          <div class="skill-bar-fill" data-pct="${b.pct}"></div>
+        </div>
+        <span class="skill-pct">${b.pct}%</span>
+      </div>
+    `).join('');
+  }
+
+  // ===== RENDER COMMAND =====
+  function renderCommand(cmd) {
+    if (isAnimating) return;
+    if (cmd === currentCmd) return;
+
+    currentCmd = cmd;
+    isAnimating = true;
+
+    // Update active button
+    cmdBtns.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.cmd === cmd);
+    });
+
+    const data = DATA[cmd];
+    if (!data) return;
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        isAnimating = false;
+      }
+    });
+
+    // Fade out old content
+    if (output.children.length > 0) {
+      tl.to(output.children, {
+        y: -10,
+        autoAlpha: 0,
+        duration: 0.2,
+        stagger: 0.02,
+        onComplete: () => { output.innerHTML = ''; }
+      });
+    }
+
+    // Hide prompt during animation
+    tl.set(promptLine, { autoAlpha: 0 }, 0);
+
+    // Type the command in prompt
+    tl.call(() => {
+      promptCmd.textContent = '';
+      gsap.set(promptLine, { autoAlpha: 1 });
+    });
+
+    // Type command text character by character
+    const cmdText = `./${cmd}`;
+    const cmdChars = cmdText.split('');
+    tl.to(promptCmd, {
+      duration: 0.01,
+      onStart: function() {
+        // We'll type char by char using a nested timeline
+      }
+    });
+
+    // Type each character of the command
+    cmdChars.forEach((ch, i) => {
+      tl.call(() => { promptCmd.textContent += ch; });
+      tl.to({}, { duration: 0.03 });
+    });
+
+    tl.to({}, { duration: 0.1 });
+
+    // Build new content lines
+    let allLines = [...(data.lines || [])];
+    let hasSkillBars = data.bars && data.bars.length > 0;
+    let skillBarsHtml = hasSkillBars ? buildSkillBars(data.bars) : '';
+    let footerLines = data.footer || [];
+
+    // Create output blocks
+    let blockElements = [];
+
+    allLines.forEach(line => {
+      const div = document.createElement('div');
+      div.className = 'output-block';
+      div.innerHTML = buildLine(line);
+      output.appendChild(div);
+      blockElements.push(div);
+    });
+
+    // Skill bars
+    let skillContainer = null;
+    if (hasSkillBars) {
+      skillContainer = document.createElement('div');
+      skillContainer.className = 'output-block';
+      skillContainer.innerHTML = skillBarsHtml;
+      output.appendChild(skillContainer);
+      blockElements.push(skillContainer);
+    }
+
+    // Footer
+    footerLines.forEach(line => {
+      const div = document.createElement('div');
+      div.className = 'output-block';
+      div.innerHTML = buildLine(line);
+      output.appendChild(div);
+      blockElements.push(div);
+    });
+
+    // Animate each block appearing with typewriter feel
+    blockElements.forEach((block, idx) => {
+      // Set invisible initially
+      gsap.set(block, { autoAlpha: 0, y: 5 });
+
+      tl.to(block, {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.15,
+      }, `+=${idx === 0 ? 0.05 : 0.06}`);
+
+      // If the block has text content, do character stagger
+      const textNodes = block.querySelectorAll('.output-line, .section-header, .project-card, .exp-block');
+      textNodes.forEach(node => {
+        const originalHTML = node.innerHTML;
+        // Only do stagger on simple text nodes (not complex cards)
+        if (node.classList.contains('output-line') && !node.closest('.project-card') && !node.closest('.exp-block')) {
+          // Wrap each character in a span for stagger
+          wrapCharactersForStagger(node);
+        }
+      });
+    });
+
+    // Animate skill bars after they appear
+    if (skillContainer) {
+      const fills = skillContainer.querySelectorAll('.skill-bar-fill');
+      fills.forEach((fill, i) => {
+        const pct = parseInt(fill.dataset.pct) / 100;
+        tl.to(fill, {
+          scaleX: pct,
+          duration: 0.6,
+          ease: 'power2.out',
+        }, '-=0.1');
+      });
+    }
+
+    // Glitch effect on header
+    const header = output.querySelector('.glitch-text');
+    if (header) {
+      tl.fromTo(header,
+        { x: -2 },
+        { x: 2, duration: 0.05, repeat: 4, yoyo: true, ease: 'steps(1)' },
+        0.3
+      );
+      tl.set(header, { x: 0 });
+    }
+
+    // Scroll to top
+    tl.call(() => {
+      terminalBody.scrollTop = 0;
+    });
+
+    // Clear prompt command
+    tl.call(() => {
+      promptCmd.textContent = '';
+    }, null, '+=0.1');
+  }
+
+  // ===== CHARACTER STAGGER WRAP =====
+  function wrapCharactersForStagger(element) {
+    const html = element.innerHTML;
+    // For simple text nodes, wrap each visible char in a span
+    if (element.children.length > 0 && !element.querySelector('span')) {
+      return; // Skip complex HTML
+    }
+
+    // Only wrap direct text content
+    const text = element.textContent;
+    if (text.length > 100 || text.length < 2) return; // Skip very long or very short
+
+    const spans = text.split('').map(ch => {
+      if (ch === ' ') return '<span>&nbsp;</span>';
+      if (ch === '\n') return '<br>';
+      return `<span class="stagger-char" style="opacity:0">${escapeHtml(ch)}</span>`;
+    }).join('');
+
+    // Preserve original color classes
+    const origClass = element.className;
+    const origStyle = element.getAttribute('style') || '';
+    element.innerHTML = spans;
+    element.className = origClass;
+
+    // Stagger the chars
+    const chars = element.querySelectorAll('.stagger-char');
+    if (chars.length > 0) {
+      gsap.to(chars, {
+        opacity: 1,
+        duration: 0.01,
+        stagger: 0.012,
+        delay: Math.random() * 0.1,
+      });
+    }
+  }
+
+  // ===== BUTTON CLICK HANDLERS =====
+  cmdBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      renderCommand(btn.dataset.cmd);
+    });
+  });
+
+  // ===== KEYBOARD INPUT =====
+  let typedCmd = '';
+  document.addEventListener('keydown', (e) => {
+    if (isAnimating) return;
+
+    if (e.key === 'Enter') {
+      const cmd = typedCmd.trim().toLowerCase();
+      typedCmd = '';
+      promptCmd.textContent = '';
+      if (cmd && DATA[cmd]) {
+        renderCommand(cmd);
+      } else if (cmd) {
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'output-block';
+        errorDiv.innerHTML = `<div class="output-line" style="color:var(--red)">bash: ${escapeHtml(cmd)}: command not found. Type 'help' for available commands.</div>`;
+        output.appendChild(errorDiv);
+        gsap.fromTo(errorDiv, { autoAlpha: 0, y: 5 }, { autoAlpha: 1, y: 0, duration: 0.2 });
+        terminalBody.scrollTop = terminalBody.scrollHeight;
+      }
+    } else if (e.key === 'Backspace') {
+      typedCmd = typedCmd.slice(0, -1);
+      promptCmd.textContent = typedCmd;
+    } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
+      typedCmd += e.key;
+      promptCmd.textContent = typedCmd;
+    }
+  });
+
+  // ===== BOOT SEQUENCE =====
+  function bootSequence() {
+    const bootLines = [
+      '[BOOT] Initializing terminal v3.2.1...',
+      '[BOOT] Loading kernel modules... OK',
+      '[BOOT] Mounting /dev/resume... OK',
+      '[BOOT] Starting network daemon... OK',
+      '[BOOT] Establishing secure connection... OK',
+      '',
+      '> Welcome to Alex Chen\'s Terminal Resume',
+      '> Type "help" or click a command button to begin.',
+      '> _____________________________________________',
+      '',
+    ];
+
+    const bootTl = gsap.timeline();
+
+    // Show prompt line first with cursor
+    gsap.set(promptLine, { autoAlpha: 1 });
+
+    bootLines.forEach((line, i) => {
+      const div = document.createElement('div');
+      div.className = 'output-block';
+      if (line === '') {
+        div.innerHTML = '<div class="output-line">&nbsp;</div>';
+      } else {
+        const color = line.startsWith('[BOOT]') ? 'var(--green-dim)' : 'var(--green)';
+        div.innerHTML = `<div class="output-line" style="color:${color}">${escapeHtml(line)}</div>`;
+      }
+      output.appendChild(div);
+
+      gsap.set(div, { autoAlpha: 0, y: 3 });
+      bootTl.to(div, {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.1,
+      }, `+=${i === 0 ? 0.5 : 0.15}`);
+
+      // Typewriter on characters
+      const textSpan = div.querySelector('.output-line');
+      if (textSpan && line.length > 0) {
+        const text = textSpan.textContent;
+        const chars = text.split('').map(ch => {
+          if (ch === ' ') return ' ';
+          return ch;
+        });
+
+        // Wrap chars
+        const color = textSpan.style.color || 'var(--green)';
+        const wrappedChars = chars.map(ch => {
+          if (ch === ' ') return '<span style="opacity:0">&nbsp;</span>';
+          return `<span style="opacity:0">${escapeHtml(ch)}</span>`;
+        }).join('');
+        textSpan.innerHTML = wrappedChars;
+
+        const spans = textSpan.querySelectorAll('span');
+        bootTl.to(spans, {
+          opacity: 1,
+          duration: 0.001,
+          stagger: 0.02,
+        }, `-=${0.05}`);
+      }
+    });
+
+    // After boot, auto-run 'about'
+    bootTl.call(() => {
+      setTimeout(() => renderCommand('about'), 600);
+    });
+  }
+
+  // ===== INIT =====
+  initMatrix();
+  startCursorBlink();
+
+  // Start boot sequence
+  gsap.set(promptLine, { autoAlpha: 0 });
+  gsap.set(cursor, { autoAlpha: 0 });
+
+  // Small delay then boot
+  gsap.delayedCall(0.3, bootSequence);
+
+})();
+</script>
+</body>
+</html>

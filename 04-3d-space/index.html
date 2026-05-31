@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alex Chen | Creative Technologist</title>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap');
+
+:root{
+  --glass-bg:rgba(15,25,50,0.55);
+  --glass-border:rgba(100,180,255,0.18);
+  --accent:#00d4ff;
+  --accent2:#a855f7;
+  --accent3:#22d3ee;
+  --text:#e0ecff;
+  --text-dim:rgba(180,210,255,0.65);
+  --glow:0 0 30px rgba(0,212,255,0.15);
+}
+
+html,body{
+  width:100%;height:100%;overflow:hidden;
+  background:#020510;
+  font-family:'Exo 2',sans-serif;color:var(--text);
+}
+
+/* ---------- starfield ---------- */
+#starfield{position:fixed;inset:0;z-index:0;pointer-events:none}
+.star{
+  position:absolute;border-radius:50%;background:#fff;
+}
+.star.sm{width:1px;height:1px;opacity:.4}
+.star.md{width:2px;height:2px;opacity:.6}
+.star.lg{width:3px;height:3px;opacity:.9;box-shadow:0 0 6px 2px rgba(180,220,255,.5)}
+
+/* ---------- nebula blobs ---------- */
+.nebula{
+  position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;
+  opacity:.18;
+}
+
+/* ---------- viewport / camera ---------- */
+#viewport{
+  position:fixed;inset:0;
+  perspective:1200px;
+  perspective-origin:50% 50%;
+  z-index:1;
+}
+#camera{
+  width:100%;height:100%;
+  transform-style:preserve-3d;
+  will-change:transform;
+}
+
+/* ---------- room (section) ---------- */
+.room{
+  position:absolute;
+  left:50%;top:50%;
+  width:min(900px,88vw);
+  transform-style:preserve-3d;
+  will-change:transform,opacity;
+  visibility:hidden;
+  pointer-events:none;
+}
+.room.active{
+  visibility:visible;
+  pointer-events:auto;
+}
+.room-inner{
+  transform:translate(-50%,-50%);
+  transform-style:preserve-3d;
+}
+
+/* ---------- glass card ---------- */
+.glass{
+  background:var(--glass-bg);
+  border:1px solid var(--glass-border);
+  border-radius:16px;
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  box-shadow:var(--glow),inset 0 1px 0 rgba(255,255,255,.06);
+  padding:40px;
+  position:relative;
+  overflow:hidden;
+}
+.glass::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(0,212,255,.06) 0%,transparent 50%,rgba(168,85,247,.04) 100%);
+  pointer-events:none;
+}
+
+/* ---------- nav ---------- */
+#nav{
+  position:fixed;bottom:32px;left:50%;transform:translateX(-50%);
+  z-index:100;display:flex;gap:8px;
+  background:rgba(5,12,30,0.7);
+  border:1px solid var(--glass-border);
+  border-radius:40px;padding:6px 10px;
+  backdrop-filter:blur(14px);
+}
+#nav button{
+  font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--text-dim);background:transparent;border:1px solid transparent;
+  border-radius:30px;padding:10px 20px;cursor:pointer;
+  transition:all .3s ease;
+}
+#nav button:hover{color:var(--accent);border-color:rgba(0,212,255,.25)}
+#nav button.active{
+  color:#fff;
+  background:linear-gradient(135deg,rgba(0,212,255,.2),rgba(168,85,247,.15));
+  border-color:var(--accent);
+  box-shadow:0 0 20px rgba(0,212,255,.2);
+}
+
+/* ---------- room title ---------- */
+.room-title{
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(28px,5vw,48px);
+  font-weight:900;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  margin-bottom:32px;
+  text-align:center;
+  letter-spacing:3px;
+}
+.room-subtitle{
+  text-align:center;color:var(--text-dim);
+  font-size:14px;letter-spacing:4px;text-transform:uppercase;
+  margin-top:-24px;margin-bottom:32px;
+}
+
+/* ---------- intro room ---------- */
+.avatar-ring{
+  width:130px;height:130px;margin:0 auto 24px;
+  border-radius:50%;
+  border:2px solid var(--accent);
+  box-shadow:0 0 40px rgba(0,212,255,.25),inset 0 0 30px rgba(0,212,255,.08);
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle,rgba(0,212,255,.08),transparent 70%);
+  font-family:'Orbitron',sans-serif;font-size:42px;font-weight:900;
+  color:var(--accent);
+  transform-style:preserve-3d;
+}
+.intro-name{
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(36px,6vw,56px);font-weight:900;
+  text-align:center;
+  background:linear-gradient(90deg,#fff,var(--accent));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  margin-bottom:8px;
+}
+.intro-role{
+  text-align:center;font-size:18px;color:var(--accent3);
+  letter-spacing:6px;text-transform:uppercase;margin-bottom:28px;
+}
+.intro-bio{
+  max-width:540px;margin:0 auto;
+  text-align:center;line-height:1.9;color:var(--text-dim);font-size:15px;
+}
+.social-row{
+  display:flex;gap:16px;justify-content:center;margin-top:28px;
+}
+.social-btn{
+  width:44px;height:44px;border-radius:50%;
+  border:1px solid var(--glass-border);
+  background:var(--glass-bg);
+  color:var(--text-dim);font-size:18px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .3s;
+  backdrop-filter:blur(8px);
+}
+.social-btn:hover{
+  border-color:var(--accent);color:var(--accent);
+  box-shadow:0 0 20px rgba(0,212,255,.3);
+  transform:translateY(-3px);
+}
+
+/* ---------- experience room ---------- */
+.timeline{position:relative;padding-left:32px}
+.timeline::before{
+  content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;
+  background:linear-gradient(180deg,var(--accent),var(--accent2),transparent);
+}
+.exp-item{
+  position:relative;margin-bottom:28px;
+  padding:20px 24px;
+  background:var(--glass-bg);
+  border:1px solid var(--glass-border);
+  border-radius:12px;
+  backdrop-filter:blur(12px);
+  transform-style:preserve-3d;
+}
+.exp-item::before{
+  content:'';position:absolute;left:-28px;top:24px;
+  width:12px;height:12px;border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 12px rgba(0,212,255,.5);
+}
+.exp-date{
+  font-family:'Orbitron',sans-serif;font-size:11px;
+  color:var(--accent);letter-spacing:2px;margin-bottom:6px;
+}
+.exp-role{font-size:18px;font-weight:600;margin-bottom:2px}
+.exp-company{font-size:13px;color:var(--accent3);margin-bottom:10px}
+.exp-desc{font-size:13px;color:var(--text-dim);line-height:1.7}
+.exp-desc li{margin-bottom:4px;margin-left:16px}
+
+/* ---------- skills room ---------- */
+.skill-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+  gap:16px;
+}
+.skill-card{
+  background:var(--glass-bg);
+  border:1px solid var(--glass-border);
+  border-radius:12px;padding:20px;
+  text-align:center;
+  transform-style:preserve-3d;
+  transition:border-color .3s;
+}
+.skill-card:hover{border-color:var(--accent)}
+.skill-icon{font-size:28px;margin-bottom:10px}
+.skill-name{font-size:13px;font-weight:600;margin-bottom:10px;letter-spacing:1px}
+.skill-bar{
+  height:4px;border-radius:2px;
+  background:rgba(255,255,255,.06);overflow:hidden;
+}
+.skill-fill{
+  height:100%;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  width:0;transition:width 1.2s ease;
+}
+
+/* ---------- projects room ---------- */
+.project-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  gap:20px;
+}
+.project-card{
+  background:var(--glass-bg);
+  border:1px solid var(--glass-border);
+  border-radius:14px;overflow:hidden;
+  transform-style:preserve-3d;
+  transition:all .3s;
+}
+.project-card:hover{
+  border-color:var(--accent);
+  box-shadow:0 0 30px rgba(0,212,255,.15);
+}
+.project-visual{
+  height:120px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:40px;
+  position:relative;overflow:hidden;
+}
+.project-visual::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,transparent 50%,rgba(5,12,30,.9));
+}
+.project-body{padding:18px 20px 22px}
+.project-name{
+  font-family:'Orbitron',sans-serif;font-size:14px;
+  font-weight:700;margin-bottom:6px;letter-spacing:1px;
+}
+.project-desc{font-size:12px;color:var(--text-dim);line-height:1.7;margin-bottom:12px}
+.project-tags{display:flex;flex-wrap:wrap;gap:6px}
+.project-tag{
+  font-size:10px;letter-spacing:1px;text-transform:uppercase;
+  padding:3px 10px;border-radius:20px;
+  border:1px solid rgba(0,212,255,.2);
+  color:var(--accent3);
+  background:rgba(0,212,255,.05);
+}
+
+/* ---------- floating label ---------- */
+.room-indicator{
+  position:fixed;top:28px;left:50%;transform:translateX(-50%);
+  z-index:100;
+  font-family:'Orbitron',sans-serif;font-size:10px;
+  letter-spacing:4px;text-transform:uppercase;
+  color:var(--text-dim);
+  background:rgba(5,12,30,.6);
+  border:1px solid var(--glass-border);
+  border-radius:20px;padding:8px 24px;
+  backdrop-filter:blur(10px);
+}
+
+/* ---------- scan line ---------- */
+.scanline{
+  position:fixed;left:0;right:0;height:2px;z-index:50;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  opacity:.12;pointer-events:none;
+  animation:scanMove 6s linear infinite;
+}
+@keyframes scanMove{0%{top:-2px}100%{top:100%}}
+
+/* ---------- loading ---------- */
+#loader{
+  position:fixed;inset:0;z-index:9999;
+  background:#020510;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:20px;
+}
+#loader .loader-ring{
+  width:60px;height:60px;border-radius:50%;
+  border:2px solid transparent;
+  border-top-color:var(--accent);
+  animation:spin 1s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loader p{
+  font-family:'Orbitron',sans-serif;font-size:11px;
+  letter-spacing:4px;color:var(--text-dim);
+}
+
+/* ---------- responsive ---------- */
+@media(max-width:640px){
+  .glass{padding:24px}
+  .project-grid{grid-template-columns:1fr}
+  .skill-grid{grid-template-columns:repeat(2,1fr)}
+  #nav button{padding:8px 12px;font-size:9px;letter-spacing:1px}
+}
+</style>
+</head>
+<body>
+
+<!-- Loading -->
+<div id="loader">
+  <div class="loader-ring"></div>
+  <p>INITIALIZING</p>
+</div>
+
+<!-- Starfield -->
+<div id="starfield"></div>
+
+<!-- Nebula blobs -->
+<div class="nebula" style="width:600px;height:600px;background:radial-gradient(circle,rgba(0,100,255,.4),transparent);top:-10%;left:-10%"></div>
+<div class="nebula" style="width:500px;height:500px;background:radial-gradient(circle,rgba(168,85,247,.3),transparent);bottom:-10%;right:-10%"></div>
+<div class="nebula" style="width:400px;height:400px;background:radial-gradient(circle,rgba(0,212,255,.2),transparent);top:40%;left:60%"></div>
+
+<!-- Scan line -->
+<div class="scanline"></div>
+
+<!-- Room indicator -->
+<div class="room-indicator" id="roomIndicator">INTRO</div>
+
+<!-- Navigation -->
+<nav id="nav">
+  <button class="active" data-room="intro">INTRO</button>
+  <button data-room="experience">EXPERIENCE</button>
+  <button data-room="skills">SKILLS</button>
+  <button data-room="projects">PROJECTS</button>
+</nav>
+
+<!-- 3D Viewport -->
+<div id="viewport">
+  <div id="camera">
+
+    <!-- ROOM 0 : INTRO -->
+    <div class="room active" id="room-intro">
+      <div class="room-inner">
+        <div class="glass">
+          <div class="avatar-ring" id="avatarRing">A</div>
+          <div class="intro-name">Alex Chen</div>
+          <div class="intro-role">Creative Technologist</div>
+          <div class="intro-bio">
+            专注于前沿交互技术与创意编程的跨界探索者。擅长将 Web3D、实时渲染与交互设计融合，打造沉浸式数字体验。热爱将代码转化为艺术，用技术讲述视觉故事。
+          </div>
+          <div class="social-row">
+            <div class="social-btn" title="GitHub">&#x2394;</div>
+            <div class="social-btn" title="Twitter">&#x1D54;</div>
+            <div class="social-btn" title="Email">&#x2709;</div>
+            <div class="social-btn" title="Portfolio">&#x25C8;</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROOM 1 : EXPERIENCE -->
+    <div class="room" id="room-experience">
+      <div class="room-inner">
+        <div class="room-title">Experience</div>
+        <div class="room-subtitle">职业历程</div>
+        <div class="glass">
+          <div class="timeline">
+
+            <div class="exp-item">
+              <div class="exp-date">2022.06 - PRESENT</div>
+              <div class="exp-role">高级创意技术专家</div>
+              <div class="exp-company">Nebula Interactive Labs</div>
+              <div class="exp-desc">
+                <ul>
+                  <li>主导公司核心 3D 交互产品研发，基于 Three.js / WebGL 构建沉浸式品牌体验平台</li>
+                  <li>设计并实现自定义着色器管线，渲染性能提升 40%</li>
+                  <li>带领 5 人技术团队完成多个千万级流量互动项目</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="exp-item">
+              <div class="exp-date">2019.03 - 2022.05</div>
+              <div class="exp-role">创意开发工程师</div>
+              <div class="exp-company">PixelForge Studio</div>
+              <div class="exp-desc">
+                <ul>
+                  <li>负责创意网站的交互设计与前端开发，涵盖 WebGL 可视化与动效系统</li>
+                  <li>搭建内部 Web3D 组件库，被 10+ 项目复用</li>
+                  <li>与设计团队紧密协作，实现高保真原型到生产代码的转化</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="exp-item">
+              <div class="exp-date">2017.07 - 2019.02</div>
+              <div class="exp-role">前端开发工程师</div>
+              <div class="exp-company">DataVerse Technology</div>
+              <div class="exp-desc">
+                <ul>
+                  <li>开发数据可视化大屏系统，使用 Canvas / SVG 实现实时数据展示</li>
+                  <li>参与前端基础设施建设，推动组件化与工程化实践</li>
+                </ul>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROOM 2 : SKILLS -->
+    <div class="room" id="room-skills">
+      <div class="room-inner">
+        <div class="room-title">Skill Tree</div>
+        <div class="room-subtitle">技能图谱</div>
+        <div class="glass">
+          <div class="skill-grid" id="skillGrid">
+
+            <div class="skill-card" data-level="95">
+              <div class="skill-icon">&#x2B22;</div>
+              <div class="skill-name">Three.js</div>
+              <div class="skill-bar"><div class="skill-fill"></div></div>
+            </div>
+
+            <div class="skill-card" data-level="90">
+              <div class="skill-icon">&#x25C6;</div>
+              <div class="skill-name">WebGL</div>
+              <div class="skill-bar"><div class="skill-fill"></div></div>
+            </div>
+
+            <div class="skill-card" data-level="85">
+              <div class="skill-icon">&#x2606;</div>
+              <div class="skill-name">Creative Coding</div>
+              <div class="skill-bar"><div class="skill-fill"></div></div>
+            </div>
+
+            <div class="skill-card" data-level="80">
+              <div class="skill-icon">&#x25B2;</div>
+              <div class="skill-name">Shader Programming</div>
+              <div class="skill-bar"><div class="skill-fill"></div></div>
+            </div>
+
+            <div class="skill-card" data-level="88">
+              <div class="skill-icon">&#x25CB;</div>
+              <div class="skill-name">GSAP</div>
+              <div class="skill-bar"><div class="skill-fill"></div></div>
+            </div>
+
+            <div class="skill-card" data-level="82">
+              <div class="skill-icon">&#x2B21;</div>
+              <div class="skill-name">Canvas</div>
+              <div class="skill-bar"><div class="skill-fill"></div></div>
+            </div>
+
+            <div class="skill-card" data-level="78">
+              <div class="skill-icon">&#x25A1;</div>
+              <div class="skill-name">React</div>
+              <div class="skill-bar"><div class="skill-fill"></div></div>
+            </div>
+
+            <div class="skill-card" data-level="75">
+              <div class="skill-icon">&#x25A0;</div>
+              <div class="skill-name">TypeScript</div>
+              <div class="skill-bar"><div class="skill-fill"></div></div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROOM 3 : PROJECTS -->
+    <div class="room" id="room-projects">
+      <div class="room-inner">
+        <div class="room-title">Projects</div>
+        <div class="room-subtitle">作品集</div>
+        <div class="glass">
+          <div class="project-grid">
+
+            <div class="project-card">
+              <div class="project-visual" style="background:linear-gradient(135deg,#0a1628,#1a0a3e)">&#x2726;</div>
+              <div class="project-body">
+                <div class="project-name">Stellar Observatory</div>
+                <div class="project-desc">基于 Three.js 的交互式星系模拟器，支持实时物理计算与粒子系统渲染，用户可自由探索银河系。</div>
+                <div class="project-tags">
+                  <span class="project-tag">Three.js</span>
+                  <span class="project-tag">WebGL</span>
+                  <span class="project-tag">GLSL</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="project-card">
+              <div class="project-visual" style="background:linear-gradient(135deg,#0a2818,#0a1e3e)">&#x25C8;</div>
+              <div class="project-body">
+                <div class="project-name">DataVerse Visualizer</div>
+                <div class="project-desc">实时三维数据可视化引擎，将复杂数据集转化为沉浸式 3D 图形叙事，支持多维度数据探索。</div>
+                <div class="project-tags">
+                  <span class="project-tag">WebGL</span>
+                  <span class="project-tag">D3.js</span>
+                  <span class="project-tag">Canvas</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="project-card">
+              <div class="project-visual" style="background:linear-gradient(135deg,#2a0a28,#1a0a28)">&#x2606;</div>
+              <div class="project-body">
+                <div class="project-name">Neon Dreams</div>
+                <div class="project-desc">生成艺术系列项目，使用自定义 GLSL 着色器创造动态视觉图案，结合音频数据驱动实时变化。</div>
+                <div class="project-tags">
+                  <span class="project-tag">GLSL</span>
+                  <span class="project-tag">WebAudio</span>
+                  <span class="project-tag">Generative</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="project-card">
+              <div class="project-visual" style="background:linear-gradient(135deg,#1a1a0a,#0a1e1e)">&#x2B22;</div>
+              <div class="project-body">
+                <div class="project-name">Morphing Gallery</div>
+                <div class="project-desc">沉浸式在线展览空间，用户在 3D 虚拟画廊中浏览数字艺术作品，支持手势交互与空间导航。</div>
+                <div class="project-tags">
+                  <span class="project-tag">Three.js</span>
+                  <span class="project-tag">MediaPipe</span>
+                  <span class="project-tag">GSAP</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script>
+(function(){
+  /* ---- constants ---- */
+  const ROOM_Z_OFFSET = 2000;
+  const roomIds = ['intro','experience','skills','projects'];
+  let currentIdx = 0;
+  let transitioning = false;
+
+  const camera   = document.getElementById('camera');
+  const viewport = document.getElementById('viewport');
+  const indicator = document.getElementById('roomIndicator');
+  const rooms = roomIds.map(id => document.getElementById('room-'+id));
+  const navBtns = document.querySelectorAll('#nav button');
+
+  /* ---- position rooms at different Z ---- */
+  rooms.forEach((room, i) => {
+    gsap.set(room, { z: i * ROOM_Z_OFFSET, autoAlpha: i === 0 ? 1 : 0, rotationY: 0 });
+  });
+
+  /* ---- starfield ---- */
+  const starfield = document.getElementById('starfield');
+  const stars = [];
+  const STAR_COUNT = 280;
+  for(let i = 0; i < STAR_COUNT; i++){
+    const s = document.createElement('div');
+    const sizes = ['sm','md','lg'];
+    const sz = sizes[Math.random()<.6?0:Math.random()<.7?1:2];
+    s.className = 'star '+sz;
+    s.style.left = Math.random()*100+'%';
+    s.style.top  = Math.random()*100+'%';
+    starfield.appendChild(s);
+    stars.push({
+      el: s,
+      ox: parseFloat(s.style.left),
+      oy: parseFloat(s.style.top),
+      depth: 0.3 + Math.random()*0.7
+    });
+  }
+
+  /* parallax quickTo */
+  const qStarX = gsap.quickTo(starfield,'x',{duration:1.2,ease:'power2.out'});
+  const qStarY = gsap.quickTo(starfield,'y',{duration:1.2,ease:'power2.out'});
+  const qNebX  = gsap.quickTo('.nebula','x',{duration:1.8,ease:'power2.out',stagger:0.1});
+  const qNebY  = gsap.quickTo('.nebula','y',{duration:1.8,ease:'power2.out',stagger:0.1});
+
+  document.addEventListener('mousemove', e => {
+    const cx = (e.clientX / window.innerWidth  - 0.5)*2;
+    const cy = (e.clientY / window.innerHeight - 0.5)*2;
+    qStarX(cx * -18);
+    qStarY(cy * -12);
+    qNebX(cx * -25);
+    qNebY(cy * -18);
+  });
+
+  /* ---- floating avatar ---- */
+  gsap.to('#avatarRing',{
+    y:'-=8',duration:2.5,repeat:-1,yoyo:true,ease:'sine.inOut'
+  });
+
+  /* ---- transition ---- */
+  function goToRoom(idx){
+    if(transitioning || idx === currentIdx) return;
+    transitioning = true;
+
+    const dir = idx > currentIdx ? 1 : -1;
+    const oldIdx = currentIdx;
+    currentIdx = idx;
+
+    /* update nav */
+    navBtns.forEach((b,i)=>b.classList.toggle('active',i===idx));
+    indicator.textContent = roomIds[idx].toUpperCase();
+
+    const tl = gsap.timeline({
+      onComplete(){ transitioning = false; animateEntrance(idx); }
+    });
+
+    /* exit current */
+    tl.to(rooms[oldIdx],{
+      autoAlpha:0,
+      rotationY: -45*dir,
+      z: '+='+(300),
+      duration:0.55,
+      ease:'power2.in'
+    },0);
+
+    /* move camera */
+    tl.to(camera,{
+      z: -(idx * ROOM_Z_OFFSET),
+      rotationY: 8*dir,
+      duration:0.85,
+      ease:'power2.inOut'
+    },0.15);
+
+    tl.to(camera,{
+      rotationY:0,
+      duration:0.5,
+      ease:'power3.out'
+    },0.65);
+
+    /* prepare & enter new room */
+    tl.fromTo(rooms[idx],
+      { autoAlpha:0, rotationY: 45*dir, z: idx*ROOM_Z_OFFSET - 200 },
+      { autoAlpha:1, rotationY:0, z: idx*ROOM_Z_OFFSET, duration:0.65, ease:'power2.out' },
+      0.4
+    );
+  }
+
+  /* ---- card entrance animation ---- */
+  function animateEntrance(idx){
+    const room = rooms[idx];
+    const cards = room.querySelectorAll('.exp-item, .skill-card, .project-card');
+    if(!cards.length) return;
+
+    gsap.fromTo(cards,
+      { autoAlpha:0, z:-80, rotationY: gsap.utils.wrap([-8,8]), scale:0.85 },
+      { autoAlpha:1, z:0, rotationY:0, scale:1, duration:0.6, stagger:0.09, ease:'back.out(1.4)' }
+    );
+
+    /* skill bars */
+    if(idx === 2){
+      const fills = room.querySelectorAll('.skill-fill');
+      fills.forEach(f=>{
+        const level = f.closest('.skill-card').dataset.level;
+        gsap.to(f,{ width: level+'%', duration:1.2, ease:'power3.out', delay:0.3 });
+      });
+    }
+  }
+
+  /* ---- nav click ---- */
+  navBtns.forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const idx = roomIds.indexOf(btn.dataset.room);
+      goToRoom(idx);
+    });
+  });
+
+  /* ---- keyboard ---- */
+  document.addEventListener('keydown', e=>{
+    if(e.key==='ArrowRight'||e.key==='ArrowDown') goToRoom(Math.min(currentIdx+1, roomIds.length-1));
+    if(e.key==='ArrowLeft' ||e.key==='ArrowUp')   goToRoom(Math.max(currentIdx-1, 0));
+  });
+
+  /* ---- touch swipe ---- */
+  let touchX=0;
+  document.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX},{passive:true});
+  document.addEventListener('touchend',e=>{
+    const dx = e.changedTouches[0].clientX - touchX;
+    if(Math.abs(dx)>50){
+      if(dx<0) goToRoom(Math.min(currentIdx+1, roomIds.length-1));
+      else     goToRoom(Math.max(currentIdx-1, 0));
+    }
+  },{passive:true});
+
+  /* ---- loader ---- */
+  window.addEventListener('load',()=>{
+    const tl = gsap.timeline();
+    tl.to('#loader',{autoAlpha:0, duration:0.6, delay:0.5});
+    tl.call(()=> document.getElementById('loader').remove());
+    tl.fromTo('#room-intro .glass',
+      { autoAlpha:0, z:-120, rotationX:12, scale:0.88 },
+      { autoAlpha:1, z:0, rotationX:0, scale:1, duration:0.9, ease:'power3.out' },
+      '-=0.2'
+    );
+    tl.fromTo('.intro-name',
+      { autoAlpha:0, y:20 },
+      { autoAlpha:1, y:0, duration:0.5, ease:'power2.out' },
+      '-=0.4'
+    );
+    tl.fromTo('.intro-role',
+      { autoAlpha:0, y:15 },
+      { autoAlpha:1, y:0, duration:0.4, ease:'power2.out' },
+      '-=0.25'
+    );
+    tl.fromTo('.intro-bio',
+      { autoAlpha:0, y:10 },
+      { autoAlpha:1, y:0, duration:0.4, ease:'power2.out' },
+      '-=0.2'
+    );
+    tl.fromTo('.social-row .social-btn',
+      { autoAlpha:0, scale:0, y:20 },
+      { autoAlpha:1, scale:1, y:0, duration:0.4, stagger:0.08, ease:'back.out(2)' },
+      '-=0.25'
+    );
+    tl.fromTo('#nav',
+      { autoAlpha:0, y:30 },
+      { autoAlpha:1, y:0, duration:0.5, ease:'power2.out' },
+      '-=0.3'
+    );
+    tl.fromTo('.room-indicator',
+      { autoAlpha:0, y:-20 },
+      { autoAlpha:1, y:0, duration:0.4, ease:'power2.out' },
+      '-=0.35'
+    );
+  });
+
+  /* ---- twinkling stars ---- */
+  gsap.utils.toArray('.star.lg').forEach(s=>{
+    gsap.to(s,{
+      opacity: gsap.utils.wrap([0.3,0.9]),
+      duration: 1.5 + Math.random()*2,
+      repeat:-1,
+      yoyo:true,
+      ease:'sine.inOut',
+      delay: Math.random()*3
+    });
+  });
+
+})();
+</script>
+</body>
+</html>

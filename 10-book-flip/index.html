@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alex Chen - Product Designer</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+  body{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Georgia','Times New Roman',serif;
+    overflow:hidden;
+    /* Wood grain background */
+    background:
+      repeating-linear-gradient(
+        87deg,
+        transparent,
+        transparent 2px,
+        rgba(139,90,43,.03) 2px,
+        rgba(139,90,43,.03) 4px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 80px,
+        rgba(120,70,30,.04) 80px,
+        rgba(120,70,30,.04) 82px
+      ),
+      repeating-linear-gradient(
+        92deg,
+        transparent,
+        transparent 40px,
+        rgba(160,100,40,.02) 40px,
+        rgba(160,100,40,.02) 42px
+      ),
+      linear-gradient(135deg,#8b6f47 0%,#a07d52 25%,#8b6f47 50%,#9b7345 75%,#8b6f47 100%);
+    background-color:#7a6040;
+  }
+
+  /* ── Book Container ── */
+  .book-container{
+    perspective:1500px;
+    perspective-origin:50% 50%;
+    width:720px;
+    height:520px;
+    position:relative;
+  }
+
+  .book{
+    width:100%;
+    height:100%;
+    position:relative;
+    transform-style:preserve-3d;
+    transform:translateZ(0);
+  }
+
+  /* ── Page shared ── */
+  .page{
+    position:absolute;
+    width:100%;
+    height:100%;
+    top:0;left:0;
+    transform-style:preserve-3d;
+    transform-origin:left center;
+    cursor:pointer;
+    transition:box-shadow .3s;
+  }
+
+  .page-front,.page-back{
+    position:absolute;
+    width:100%;
+    height:100%;
+    top:0;left:0;
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+    border-radius:0 6px 6px 0;
+    overflow:hidden;
+  }
+
+  .page-front{
+    z-index:1;
+    background:#faf8f5;
+    /* Paper texture */
+    background-image:
+      url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"),
+      linear-gradient(135deg,#faf8f5 0%,#f5f0e8 100%);
+    box-shadow:
+      inset -2px 0 6px rgba(0,0,0,.06),
+      2px 0 8px rgba(0,0,0,.1);
+  }
+
+  .page-back{
+    transform:rotateY(180deg);
+    background:#f5f0e8;
+    background-image:
+      url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"),
+      linear-gradient(135deg,#f5f0e8 0%,#faf8f5 100%);
+    box-shadow:
+      inset 2px 0 6px rgba(0,0,0,.04),
+      -2px 0 8px rgba(0,0,0,.08);
+  }
+
+  /* Shadow overlay that animates during flip */
+  .page-shadow{
+    position:absolute;
+    top:0;left:0;
+    width:100%;height:100%;
+    pointer-events:none;
+    z-index:2;
+    opacity:0;
+    border-radius:0 6px 6px 0;
+  }
+  .page-front .page-shadow{
+    background:linear-gradient(to left,rgba(0,0,0,.15) 0%,transparent 60%);
+  }
+  .page-back .page-shadow{
+    background:linear-gradient(to right,rgba(0,0,0,.1) 0%,transparent 60%);
+  }
+
+  /* Corner curl */
+  .corner-curl{
+    position:absolute;
+    bottom:0;right:0;
+    width:40px;height:40px;
+    z-index:3;
+    pointer-events:none;
+  }
+  .corner-curl::before{
+    content:'';
+    position:absolute;
+    bottom:0;right:0;
+    width:40px;height:40px;
+    background:linear-gradient(225deg,transparent 50%,rgba(0,0,0,.04) 50%,rgba(0,0,0,.08) 100%);
+    border-radius:0 0 6px 0;
+  }
+
+  /* ── Cover page (first page front) ── */
+  .cover-front{
+    background:#2d2926 !important;
+    background-image:none !important;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:60px;
+    box-shadow:
+      inset -2px 0 6px rgba(0,0,0,.2),
+      4px 0 20px rgba(0,0,0,.3) !important;
+  }
+
+  .cover-front .name{
+    font-size:48px;
+    font-weight:700;
+    color:#c9a227;
+    letter-spacing:4px;
+    margin-bottom:16px;
+    text-shadow:1px 1px 3px rgba(0,0,0,.4);
+  }
+  .cover-front .role{
+    font-size:20px;
+    color:#c9a227;
+    opacity:.8;
+    letter-spacing:6px;
+    text-transform:uppercase;
+    margin-bottom:40px;
+  }
+  .cover-front .divider{
+    width:80px;height:1px;
+    background:linear-gradient(90deg,transparent,#c9a227,transparent);
+    margin-bottom:40px;
+  }
+  .cover-front .hint{
+    font-size:13px;
+    color:#c9a227;
+    opacity:.5;
+    letter-spacing:2px;
+    animation:pulse 2.5s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:.3}50%{opacity:.7}}
+
+  /* Leather texture for cover */
+  .cover-front::before{
+    content:'';
+    position:absolute;
+    top:0;left:0;right:0;bottom:0;
+    background-image:
+      url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.04' numOctaves='5' seed='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23l)' opacity='0.06'/%3E%3C/svg%3E");
+    pointer-events:none;
+    border-radius:0 6px 6px 0;
+  }
+  .cover-front *{position:relative;z-index:1}
+
+  /* ── Back cover ── */
+  .back-cover{
+    background:#2d2926 !important;
+    background-image:none !important;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:60px;
+    box-shadow:
+      inset 2px 0 6px rgba(0,0,0,.2),
+      -4px 0 20px rgba(0,0,0,.3) !important;
+  }
+  .back-cover::before{
+    content:'';
+    position:absolute;
+    top:0;left:0;right:0;bottom:0;
+    background-image:
+      url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.04' numOctaves='5' seed='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23l)' opacity='0.06'/%3E%3C/svg%3E");
+    pointer-events:none;
+    border-radius:0 6px 6px 0;
+  }
+  .back-cover *{position:relative;z-index:1}
+  .back-cover .thank-you{
+    font-size:36px;
+    color:#c9a227;
+    letter-spacing:3px;
+    margin-bottom:20px;
+  }
+  .back-cover .sub{
+    color:#c9a227;
+    opacity:.6;
+    font-size:14px;
+    letter-spacing:2px;
+  }
+
+  /* ── Page content styles ── */
+  .page-content{
+    padding:50px 60px;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    opacity:0;
+    visibility:hidden;
+  }
+  .page-content.active{
+    opacity:1;
+    visibility:visible;
+  }
+
+  .page-title{
+    font-size:24px;
+    color:#2d2926;
+    font-weight:700;
+    margin-bottom:6px;
+    letter-spacing:1px;
+    position:relative;
+    padding-bottom:14px;
+  }
+  .page-title::after{
+    content:'';
+    position:absolute;
+    bottom:0;left:0;
+    width:50px;height:2px;
+    background:linear-gradient(90deg,#c9a227,transparent);
+  }
+
+  .page-subtitle{
+    font-size:12px;
+    color:#8a7e74;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    margin-bottom:28px;
+  }
+
+  .page-body{
+    flex:1;
+    font-size:14px;
+    line-height:1.85;
+    color:#4a4440;
+  }
+
+  /* About page */
+  .about-text{margin-bottom:20px;text-indent:2em;}
+  .about-highlight{
+    background:linear-gradient(135deg,rgba(201,162,39,.08),rgba(201,162,39,.03));
+    border-left:3px solid #c9a227;
+    padding:14px 18px;
+    border-radius:0 6px 6px 0;
+    font-style:italic;
+    color:#5a5048;
+    margin-top:10px;
+  }
+
+  /* Education */
+  .edu-item{margin-bottom:22px}
+  .edu-school{font-size:16px;font-weight:700;color:#2d2926;margin-bottom:2px}
+  .edu-degree{font-size:13px;color:#c9a227;font-weight:600;margin-bottom:4px}
+  .edu-year{font-size:12px;color:#8a7e74;margin-bottom:6px}
+  .edu-desc{font-size:13px;color:#6a6058;line-height:1.7}
+
+  /* Experience */
+  .exp-item{margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid rgba(0,0,0,.05)}
+  .exp-item:last-child{border-bottom:none;padding-bottom:0}
+  .exp-company{font-size:16px;font-weight:700;color:#2d2926}
+  .exp-role{font-size:13px;color:#c9a227;font-weight:600;margin-bottom:2px}
+  .exp-period{font-size:12px;color:#8a7e74;margin-bottom:6px}
+  .exp-desc{font-size:13px;color:#6a6058;line-height:1.7}
+
+  /* Skills */
+  .skill-category{margin-bottom:20px}
+  .skill-cat-name{font-size:14px;font-weight:700;color:#2d2926;margin-bottom:10px}
+  .skill-bar-wrap{margin-bottom:8px;display:flex;align-items:center;gap:10px}
+  .skill-name{font-size:12px;color:#6a6058;width:90px;flex-shrink:0}
+  .skill-bar{flex:1;height:6px;background:rgba(0,0,0,.06);border-radius:3px;overflow:hidden}
+  .skill-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#c9a227,#d4b44a);width:0%}
+  .skill-pct{font-size:11px;color:#8a7e74;width:32px;text-align:right;flex-shrink:0}
+
+  /* Projects + Contact */
+  .proj-item{margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid rgba(0,0,0,.05)}
+  .proj-item:last-of-type{border-bottom:none}
+  .proj-name{font-size:15px;font-weight:700;color:#2d2926;margin-bottom:4px}
+  .proj-desc{font-size:13px;color:#6a6058;line-height:1.6;margin-bottom:4px}
+  .proj-tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(201,162,39,.1);color:#8a6d10;margin-right:4px;margin-bottom:3px}
+
+  .contact-section{margin-top:auto;padding-top:16px;border-top:2px solid rgba(201,162,39,.2)}
+  .contact-title{font-size:14px;font-weight:700;color:#2d2926;margin-bottom:12px}
+  .contact-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px;color:#6a6058}
+  .contact-icon{width:20px;height:20px;display:flex;align-items:center;justify-content:center;color:#c9a227;font-weight:700;font-size:14px}
+
+  /* ── Navigation ── */
+  .nav{
+    position:fixed;
+    bottom:30px;
+    left:50%;
+    transform:translateX(-50%);
+    display:flex;
+    align-items:center;
+    gap:16px;
+    z-index:1000;
+  }
+  .nav-btn{
+    width:44px;height:44px;
+    border:none;
+    border-radius:50%;
+    background:rgba(45,41,38,.85);
+    color:#c9a227;
+    font-size:18px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:all .2s;
+    backdrop-filter:blur(4px);
+    box-shadow:0 2px 10px rgba(0,0,0,.3);
+  }
+  .nav-btn:hover{background:rgba(45,41,38,1);transform:scale(1.1)}
+  .nav-btn:disabled{opacity:.3;cursor:default;transform:none}
+  .nav-dots{display:flex;gap:8px}
+  .nav-dot{
+    width:8px;height:8px;
+    border-radius:50%;
+    background:rgba(201,162,39,.25);
+    cursor:pointer;
+    transition:all .3s;
+    border:none;
+    padding:0;
+  }
+  .nav-dot.active{background:#c9a227;transform:scale(1.3)}
+  .nav-dot:hover{background:rgba(201,162,39,.6)}
+
+  /* Page number */
+  .page-num{
+    position:absolute;
+    bottom:16px;right:24px;
+    font-size:11px;
+    color:#b0a89e;
+    z-index:4;
+  }
+
+  /* Spine */
+  .book-spine{
+    position:absolute;
+    left:0;top:-4px;
+    width:8px;
+    height:calc(100% + 8px);
+    background:linear-gradient(90deg,#1a1715,#2d2926 40%,#3a3530 60%,#2d2926);
+    border-radius:2px 0 0 2px;
+    z-index:-1;
+    box-shadow:-3px 0 10px rgba(0,0,0,.4);
+  }
+
+  /* ── Responsive ── */
+  @media(max-width:780px){
+    .book-container{width:92vw;height:70vh;perspective:1200px}
+    .page-content{padding:30px 35px}
+    .cover-front .name{font-size:32px}
+    .cover-front .role{font-size:16px}
+    .page-title{font-size:20px}
+    .page-body{font-size:13px}
+  }
+</style>
+</head>
+<body>
+
+<div class="book-container">
+  <div class="book">
+    <div class="book-spine"></div>
+
+    <!-- Page 0: Cover / About -->
+    <div class="page" data-index="0">
+      <div class="page-front cover-front">
+        <div class="name">Alex Chen</div>
+        <div class="divider"></div>
+        <div class="role">Product Designer</div>
+        <div class="hint">- Click to Open -</div>
+      </div>
+      <div class="page-back">
+        <div class="page-shadow"></div>
+        <div class="corner-curl"></div>
+        <div class="page-content" data-page="about">
+          <div class="page-title">About Me</div>
+          <div class="page-subtitle">Personal Introduction</div>
+          <div class="page-body">
+            <p class="about-text">
+              I am a product designer with over 8 years of experience in user experience design, interaction design, and design systems. I am passionate about creating intuitive and elegant digital products that solve real problems.
+            </p>
+            <p class="about-text">
+              I have led design teams in startups and large enterprises, from concept validation to final product delivery. I excel at translating complex business requirements into simple and easy-to-use interfaces, and at finding the best balance between business goals and user needs.
+            </p>
+            <div class="about-highlight">
+              "Good design is not just about how it looks, but about how it works. I believe in a design-driven product thinking approach to create truly valuable experiences."
+            </div>
+          </div>
+          <div class="page-num">01</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page 1: Education / Experience -->
+    <div class="page" data-index="1">
+      <div class="page-front">
+        <div class="page-shadow"></div>
+        <div class="corner-curl"></div>
+        <div class="page-content" data-page="education">
+          <div class="page-title">Education</div>
+          <div class="page-subtitle">Educational Background</div>
+          <div class="page-body">
+            <div class="edu-item">
+              <div class="edu-school">Tsinghua University</div>
+              <div class="edu-degree">Master of Design - Interaction Design</div>
+              <div class="edu-year">2013 - 2015</div>
+              <div class="edu-desc">
+                Focus on research in human-computer interaction and user experience design. Published multiple papers on interface design optimization, won the Best Paper Award at the International Conference on HCI.
+              </div>
+            </div>
+            <div class="edu-item">
+              <div class="edu-school">Zhejiang University</div>
+              <div class="edu-degree">Bachelor of Computer Science and Technology</div>
+              <div class="edu-year">2009 - 2013</div>
+              <div class="edu-desc">
+                Minor in Digital Media Art. GPA 3.8/4.0, Outstanding Graduate. Participated in the Mathematical Modeling Competition and won the national first prize.
+              </div>
+            </div>
+            <div class="edu-item">
+              <div class="edu-school">IDEO Design Workshop</div>
+              <div class="edu-degree">Advanced Design Thinking</div>
+              <div class="edu-year">2016</div>
+              <div class="edu-desc">
+                Three-month intensive design thinking training, covering user research, rapid prototyping, and design strategy development.
+              </div>
+            </div>
+          </div>
+          <div class="page-num">02</div>
+        </div>
+      </div>
+      <div class="page-back">
+        <div class="page-shadow"></div>
+        <div class="corner-curl"></div>
+        <div class="page-content" data-page="experience">
+          <div class="page-title">Experience</div>
+          <div class="page-subtitle">Work Experience</div>
+          <div class="page-body">
+            <div class="exp-item">
+              <div class="exp-company">ByteDance</div>
+              <div class="exp-role">Senior Product Designer</div>
+              <div class="exp-period">2021 - Present</div>
+              <div class="exp-desc">
+                Lead the design team for a product with 100 million users, responsible for core user experience optimization. Led the redesign project, increasing user satisfaction by 32% and daily active usage time by 18%.
+              </div>
+            </div>
+            <div class="exp-item">
+              <div class="exp-company">Alibaba</div>
+              <div class="exp-role">Product Designer</div>
+              <div class="exp-period">2018 - 2021</div>
+              <div class="exp-desc">
+                Responsible for the design of the e-commerce platform, from 0 to 1 completed three major feature modules. Built the team's design system, improved design efficiency by 40%, and reduced development hand-off time.
+              </div>
+            </div>
+            <div class="exp-item">
+              <div class="exp-company">NetEase</div>
+              <div class="exp-role">Junior Designer</div>
+              <div class="exp-period">2015 - 2018</div>
+              <div class="exp-desc">
+                Participated in the design of multiple mobile products, accumulating solid interaction design and visual design fundamentals. Won the Annual Best Newcomer Award.
+              </div>
+            </div>
+          </div>
+          <div class="page-num">03</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page 2: Skills / Projects+Contact -->
+    <div class="page" data-index="2">
+      <div class="page-front">
+        <div class="page-shadow"></div>
+        <div class="corner-curl"></div>
+        <div class="page-content" data-page="skills">
+          <div class="page-title">Skills</div>
+          <div class="page-subtitle">Professional Abilities</div>
+          <div class="page-body">
+            <div class="skill-category">
+              <div class="skill-cat-name">Design Tools</div>
+              <div class="skill-bar-wrap">
+                <div class="skill-name">Figma</div>
+                <div class="skill-bar"><div class="skill-fill" data-pct="95"></div></div>
+                <div class="skill-pct">95%</div>
+              </div>
+              <div class="skill-bar-wrap">
+                <div class="skill-name">Sketch</div>
+                <div class="skill-bar"><div class="skill-fill" data-pct="88"></div></div>
+                <div class="skill-pct">88%</div>
+              </div>
+              <div class="skill-bar-wrap">
+                <div class="skill-name">Principle</div>
+                <div class="skill-bar"><div class="skill-fill" data-pct="82"></div></div>
+                <div class="skill-pct">82%</div>
+              </div>
+            </div>
+            <div class="skill-category">
+              <div class="skill-cat-name">Professional Skills</div>
+              <div class="skill-bar-wrap">
+                <div class="skill-name">UX Design</div>
+                <div class="skill-bar"><div class="skill-fill" data-pct="93"></div></div>
+                <div class="skill-pct">93%</div>
+              </div>
+              <div class="skill-bar-wrap">
+                <div class="skill-name">Design System</div>
+                <div class="skill-bar"><div class="skill-fill" data-pct="90"></div></div>
+                <div class="skill-pct">90%</div>
+              </div>
+              <div class="skill-bar-wrap">
+                <div class="skill-name">User Research</div>
+                <div class="skill-bar"><div class="skill-fill" data-pct="85"></div></div>
+                <div class="skill-pct">85%</div>
+              </div>
+              <div class="skill-bar-wrap">
+                <div class="skill-name">Prototyping</div>
+                <div class="skill-bar"><div class="skill-fill" data-pct="91"></div></div>
+                <div class="skill-pct">91%</div>
+              </div>
+            </div>
+            <div class="skill-category">
+              <div class="skill-cat-name">Others</div>
+              <div class="skill-bar-wrap">
+                <div class="skill-name">HTML/CSS</div>
+                <div class="skill-bar"><div class="skill-fill" data-pct="78"></div></div>
+                <div class="skill-pct">78%</div>
+              </div>
+              <div class="skill-bar-wrap">
+                <div class="skill-name">Data Analysis</div>
+                <div class="skill-bar"><div class="skill-fill" data-pct="72"></div></div>
+                <div class="skill-pct">72%</div>
+              </div>
+            </div>
+          </div>
+          <div class="page-num">04</div>
+        </div>
+      </div>
+      <div class="page-back">
+        <div class="page-shadow"></div>
+        <div class="corner-curl"></div>
+        <div class="page-content" data-page="projects">
+          <div class="page-title">Projects</div>
+          <div class="page-subtitle">Selected Works</div>
+          <div class="page-body">
+            <div class="proj-item">
+              <div class="proj-name">Smart Commerce Redesign</div>
+              <div class="proj-desc">
+                Led the redesign of the core e-commerce experience, improving conversion by 25% through a new information architecture and interaction model.
+              </div>
+              <div>
+                <span class="proj-tag">UX Research</span>
+                <span class="proj-tag">Interaction Design</span>
+                <span class="proj-tag">A/B Testing</span>
+              </div>
+            </div>
+            <div class="proj-item">
+              <div class="proj-name">Design System - Mosaic</div>
+              <div class="proj-desc">
+                Built a design system serving 12 product lines from scratch, including 200+ components, improving cross-team design consistency and development efficiency by 40%.
+              </div>
+              <div>
+                <span class="proj-tag">Design System</span>
+                <span class="proj-tag">Component Library</span>
+                <span class="proj-tag">Documentation</span>
+              </div>
+            </div>
+            <div class="proj-item">
+              <div class="proj-name">Content Creator Platform</div>
+              <div class="proj-desc">
+                Designed a 0-to-1 content creation tool, reducing the creator's content production time by 60%, with monthly active users exceeding 5 million.
+              </div>
+              <div>
+                <span class="proj-tag">Product Design</span>
+                <span class="proj-tag">Prototyping</span>
+                <span class="proj-tag">User Testing</span>
+              </div>
+            </div>
+
+            <div class="contact-section">
+              <div class="contact-title">Contact</div>
+              <div class="contact-row">
+                <div class="contact-icon">@</div>
+                alex.chen@example.com
+              </div>
+              <div class="contact-row">
+                <div class="contact-icon">T</div>
+                +86 138-0000-0000
+              </div>
+              <div class="contact-row">
+                <div class="contact-icon">W</div>
+                alexchen.design
+              </div>
+              <div class="contact-row">
+                <div class="contact-icon">L</div>
+                linkedin.com/in/alexchen
+              </div>
+            </div>
+          </div>
+          <div class="page-num">05</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page 3: Back Cover -->
+    <div class="page" data-index="3">
+      <div class="page-front back-cover">
+        <div class="thank-you">Thank You</div>
+        <div class="divider" style="background:linear-gradient(90deg,transparent,#c9a227,transparent);width:60px;height:1px;margin-bottom:20px"></div>
+        <div class="sub">Looking forward to communicating with you</div>
+      </div>
+      <div class="page-back"></div>
+    </div>
+
+  </div><!-- .book -->
+</div><!-- .book-container -->
+
+<!-- Navigation -->
+<div class="nav">
+  <button class="nav-btn" id="prevBtn" disabled>&#8592;</button>
+  <div class="nav-dots" id="navDots"></div>
+  <button class="nav-btn" id="nextBtn">&#8594;</button>
+</div>
+
+<script>
+(function(){
+  const pages = document.querySelectorAll('.page');
+  const totalFlips = pages.length; // 4 pages, each can be flipped once
+  let currentFlip = 0;
+  let isAnimating = false;
+
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const navDots = document.getElementById('navDots');
+
+  // Current visible page tracking: 0=cover, 1=about, 2=education, 3=experience, 4=skills, 5=projects, 6=back-cover
+  const totalViews = totalFlips + 1; // 7 views (including back cover interior = not visible separately)
+
+  // Build nav dots - one per "spread" view: cover, about, edu, exp, skills, projects, back
+  // Actually we track by flips: 0 flips = cover showing, 1 flip = about showing, etc.
+  const dotCount = totalFlips + 1;
+  for(let i = 0; i < dotCount; i++){
+    const dot = document.createElement('button');
+    dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+    dot.dataset.flip = i;
+    dot.addEventListener('click', () => goToFlip(i));
+    navDots.appendChild(dot);
+  }
+
+  function updateNav(){
+    prevBtn.disabled = currentFlip === 0;
+    nextBtn.disabled = currentFlip === totalFlips;
+    document.querySelectorAll('.nav-dot').forEach((d,i) => {
+      d.classList.toggle('active', i === currentFlip);
+    });
+  }
+
+  // z-index management
+  function updateZIndices(){
+    pages.forEach((page, i) => {
+      if(i < currentFlip){
+        // Already flipped - stack behind
+        page.style.zIndex = i;
+      } else {
+        // Not yet flipped - stack in front
+        page.style.zIndex = totalFlips - i + 10;
+      }
+    });
+  }
+
+  // Determine which content panels should be visible based on currentFlip
+  function getVisibleContent(){
+    // currentFlip represents how many pages have been flipped
+    // When 0 flips: cover is visible (front of page 0)
+    // When 1 flip: about is visible (back of page 0)
+    // When 2 flips: education visible (front of page 1)
+    // When 3 flips: experience visible (back of page 1)
+    // etc.
+    const viewIndex = currentFlip;
+    const contentMap = {
+      0: null, // cover - no content panel
+      1: 'about',
+      2: 'education',
+      3: 'experience',
+      4: 'skills',
+      5: 'projects',
+      6: null  // back cover
+    };
+    return contentMap[viewIndex] || null;
+  }
+
+  function revealContent(pageLabel){
+    // Hide all content first
+    document.querySelectorAll('.page-content').forEach(c => {
+      c.classList.remove('active');
+    });
+
+    if(!pageLabel) return;
+
+    const content = document.querySelector(`.page-content[data-page="${pageLabel}"]`);
+    if(!content) return;
+
+    content.classList.add('active');
+
+    // Animate content in
+    const tl = gsap.timeline();
+    tl.fromTo(content, {autoAlpha:0, y:20}, {autoAlpha:1, y:0, duration:0.5, ease:'power2.out'});
+
+    // Animate skill bars if on skills page
+    if(pageLabel === 'skills'){
+      const fills = content.querySelectorAll('.skill-fill');
+      fills.forEach((fill, i) => {
+        const pct = fill.dataset.pct;
+        tl.to(fill, {width: pct+'%', duration:0.4, ease:'power2.out'}, 0.1 + i * 0.05);
+      });
+    }
+
+    // Stagger children for other pages
+    if(pageLabel !== 'skills'){
+      const items = content.querySelectorAll('.edu-item, .exp-item, .proj-item, .about-text, .about-highlight, .contact-section');
+      if(items.length){
+        tl.fromTo(items, {autoAlpha:0, y:15}, {autoAlpha:1, y:0, duration:0.35, stagger:0.08, ease:'power2.out'}, 0.1);
+      }
+    }
+  }
+
+  // Flip forward one page
+  function flipForward(){
+    if(isAnimating || currentFlip >= totalFlips) return;
+    isAnimating = true;
+
+    const page = pages[currentFlip];
+    const pageIdx = currentFlip;
+    const frontShadow = page.querySelector('.page-front .page-shadow');
+    const backShadow = page.querySelector('.page-back .page-shadow');
+
+    updateZIndices();
+
+    const tl = gsap.timeline({
+      onComplete(){
+        currentFlip = pageIdx + 1;
+        isAnimating = false;
+        updateNav();
+        revealContent(getVisibleContent());
+        startCornerIdle();
+      }
+    });
+
+    // Bring flipping page to top
+    gsap.set(page, {zIndex: 100});
+
+    // Flip animation
+    tl.to(page, {
+      rotationY: -180,
+      duration: 0.9,
+      ease: 'power2.inOut'
+    });
+
+    // Shadow on front face - appears as page lifts
+    if(frontShadow){
+      tl.to(frontShadow, {opacity: 1, duration: 0.3, ease: 'power1.in'}, 0);
+      tl.to(frontShadow, {opacity: 0, duration: 0.3, ease: 'power1.out'}, 0.6);
+    }
+
+    // Shadow on back face - appears as page lands
+    if(backShadow){
+      tl.to(backShadow, {opacity: 1, duration: 0.3, ease: 'power1.in'}, 0.3);
+      tl.to(backShadow, {opacity: 0, duration: 0.4, ease: 'power1.out'}, 0.7);
+    }
+
+    // Paper bend effect - slight scaleX compression at mid-flip
+    tl.to(page, {scaleX: 0.96, duration: 0.35, ease: 'power1.in'}, 0.2);
+    tl.to(page, {scaleX: 1, duration: 0.35, ease: 'power1.out'}, 0.55);
+
+    // Slight lift during flip
+    tl.to(page, {translateZ: '30px', duration: 0.3, ease: 'power1.in'}, 0.15);
+    tl.to(page, {translateZ: '0px', duration: 0.4, ease: 'power1.out'}, 0.5);
+  }
+
+  // Flip backward one page
+  function flipBackward(){
+    if(isAnimating || currentFlip <= 0) return;
+    isAnimating = true;
+
+    const targetFlip = currentFlip - 1;
+    const page = pages[targetFlip];
+    const frontShadow = page.querySelector('.page-front .page-shadow');
+    const backShadow = page.querySelector('.page-back .page-shadow');
+
+    // Kill any idle animations
+    gsap.killTweensOf(page);
+
+    const tl = gsap.timeline({
+      onComplete(){
+        currentFlip = targetFlip;
+        isAnimating = false;
+        updateZIndices();
+        updateNav();
+        revealContent(getVisibleContent());
+        startCornerIdle();
+      }
+    });
+
+    // Bring page to top
+    gsap.set(page, {zIndex: 100});
+
+    // Flip back
+    tl.to(page, {
+      rotationY: 0,
+      duration: 0.9,
+      ease: 'power2.inOut'
+    });
+
+    // Shadows
+    if(backShadow){
+      tl.to(backShadow, {opacity: 1, duration: 0.3, ease: 'power1.in'}, 0);
+      tl.to(backShadow, {opacity: 0, duration: 0.3, ease: 'power1.out'}, 0.6);
+    }
+    if(frontShadow){
+      tl.to(frontShadow, {opacity: 1, duration: 0.3, ease: 'power1.in'}, 0.3);
+      tl.to(frontShadow, {opacity: 0, duration: 0.4, ease: 'power1.out'}, 0.7);
+    }
+
+    // Paper bend
+    tl.to(page, {scaleX: 0.96, duration: 0.35, ease: 'power1.in'}, 0.2);
+    tl.to(page, {scaleX: 1, duration: 0.35, ease: 'power1.out'}, 0.55);
+
+    // Lift
+    tl.to(page, {translateZ: '30px', duration: 0.3, ease: 'power1.in'}, 0.15);
+    tl.to(page, {translateZ: '0px', duration: 0.4, ease: 'power1.out'}, 0.5);
+  }
+
+  // Jump to specific flip state
+  function goToFlip(targetFlip){
+    if(isAnimating || targetFlip === currentFlip) return;
+    if(targetFlip > currentFlip){
+      // Need to flip forward multiple times - animate all at once
+      isAnimating = true;
+      const tl = gsap.timeline({
+        onComplete(){
+          currentFlip = targetFlip;
+          isAnimating = false;
+          updateZIndices();
+          updateNav();
+          revealContent(getVisibleContent());
+          startCornerIdle();
+        }
+      });
+
+      for(let i = currentFlip; i < targetFlip; i++){
+        const page = pages[i];
+        gsap.killTweensOf(page);
+        const frontShadow = page.querySelector('.page-front .page-shadow');
+        const backShadow = page.querySelector('.page-back .page-shadow');
+
+        const offset = (i - currentFlip) * 0.15;
+
+        tl.set(page, {zIndex: 100 + i}, offset);
+        tl.to(page, {
+          rotationY: -180,
+          duration: 0.7,
+          ease: 'power2.inOut'
+        }, offset);
+
+        if(frontShadow){
+          tl.to(frontShadow, {opacity:0.6, duration:0.2}, offset);
+          tl.to(frontShadow, {opacity:0, duration:0.2}, offset + 0.4);
+        }
+        if(backShadow){
+          tl.to(backShadow, {opacity:0.6, duration:0.2}, offset + 0.2);
+          tl.to(backShadow, {opacity:0, duration:0.3}, offset + 0.5);
+        }
+
+        tl.to(page, {scaleX:0.97, duration:0.25, ease:'power1.in'}, offset + 0.1);
+        tl.to(page, {scaleX:1, duration:0.25, ease:'power1.out'}, offset + 0.35);
+      }
+    } else {
+      // Flip backward multiple
+      isAnimating = true;
+      const tl = gsap.timeline({
+        onComplete(){
+          currentFlip = targetFlip;
+          isAnimating = false;
+          updateZIndices();
+          updateNav();
+          revealContent(getVisibleContent());
+          startCornerIdle();
+        }
+      });
+
+      for(let i = currentFlip - 1; i >= targetFlip; i--){
+        const page = pages[i];
+        gsap.killTweensOf(page);
+        const frontShadow = page.querySelector('.page-front .page-shadow');
+        const backShadow = page.querySelector('.page-back .page-shadow');
+
+        const offset = (currentFlip - 1 - i) * 0.15;
+
+        tl.set(page, {zIndex: 100 + (currentFlip - i)}, offset);
+        tl.to(page, {
+          rotationY: 0,
+          duration: 0.7,
+          ease: 'power2.inOut'
+        }, offset);
+
+        if(backShadow){
+          tl.to(backShadow, {opacity:0.6, duration:0.2}, offset);
+          tl.to(backShadow, {opacity:0, duration:0.2}, offset + 0.4);
+        }
+        if(frontShadow){
+          tl.to(frontShadow, {opacity:0.6, duration:0.2}, offset + 0.2);
+          tl.to(frontShadow, {opacity:0, duration:0.3}, offset + 0.5);
+        }
+
+        tl.to(page, {scaleX:0.97, duration:0.25, ease:'power1.in'}, offset + 0.1);
+        tl.to(page, {scaleX:1, duration:0.25, ease:'power1.out'}, offset + 0.35);
+      }
+    }
+  }
+
+  // Idle corner animation on the current visible page
+  let cornerIdleTween = null;
+  function startCornerIdle(){
+    if(cornerIdleTween) cornerIdleTween.kill();
+
+    // Find the current visible page's corner curl
+    let activePage;
+    if(currentFlip < totalFlips){
+      activePage = pages[currentFlip];
+    }
+
+    if(!activePage) return;
+
+    const corners = activePage.querySelectorAll('.corner-curl');
+    if(corners.length === 0) return;
+
+    // Pick the front corner if not flipped, or it's already handled
+    const corner = corners[0];
+    cornerIdleTween = gsap.to(corner, {
+      y: -4,
+      duration: 1.2,
+      ease: 'sine.inOut',
+      yoyo: true,
+      repeat: -1
+    });
+  }
+
+  // Event listeners
+  nextBtn.addEventListener('click', flipForward);
+  prevBtn.addEventListener('click', flipBackward);
+
+  // Click on pages to flip forward
+  pages.forEach(page => {
+    page.addEventListener('click', (e) => {
+      // Only flip if clicking the top-most non-flipped page
+      const idx = parseInt(page.dataset.index);
+      if(idx === currentFlip){
+        flipForward();
+      }
+    });
+  });
+
+  // Keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'ArrowRight' || e.key === ' '){
+      e.preventDefault();
+      flipForward();
+    } else if(e.key === 'ArrowLeft'){
+      e.preventDefault();
+      flipBackward();
+    }
+  });
+
+  // Touch / swipe support
+  let touchStartX = 0;
+  let touchStartY = 0;
+  document.addEventListener('touchstart', (e) => {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, {passive: true});
+
+  document.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if(Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50){
+      if(dx < 0) flipForward();
+      else flipBackward();
+    }
+  }, {passive: true});
+
+  // Initial state
+  updateZIndices();
+  updateNav();
+
+  // Initial entrance animation for the cover
+  const book = document.querySelector('.book');
+  gsap.from(book, {
+    scale: 0.9,
+    rotationY: -5,
+    duration: 1,
+    ease: 'power2.out',
+    delay: 0.3
+  });
+
+  // Animate cover text
+  gsap.from('.cover-front .name', {y:20, autoAlpha:0, duration:0.8, ease:'power2.out', delay:0.5});
+  gsap.from('.cover-front .divider', {scaleX:0, duration:0.6, ease:'power2.out', delay:0.8});
+  gsap.from('.cover-front .role', {y:15, autoAlpha:0, duration:0.7, ease:'power2.out', delay:1.0});
+  gsap.from('.cover-front .hint', {autoAlpha:0, duration:0.6, ease:'power2.out', delay:1.3});
+
+  startCornerIdle();
+})();
+</script>
+</body>
+</html>

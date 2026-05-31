@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alex Chen - Illustrator & UI Designer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --kraft: #f5e6c8;
+    --kraft-dark: #e8d4a8;
+    --brown: #5d4037;
+    --brown-light: #795548;
+    --brown-dark: #3e2723;
+    --watercolor-blue: rgba(66, 165, 245, 0.25);
+    --watercolor-pink: rgba(236, 64, 122, 0.2);
+    --watercolor-green: rgba(102, 187, 106, 0.2);
+    --watercolor-yellow: rgba(255, 213, 79, 0.3);
+    --watercolor-purple: rgba(149, 117, 205, 0.2);
+    --font-heading: 'Caveat', cursive;
+    --font-body: 'Patrick Hand', cursive;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--kraft);
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 31px, rgba(93,64,55,0.04) 31px, rgba(93,64,55,0.04) 32px),
+      repeating-linear-gradient(90deg, transparent, transparent 31px, rgba(93,64,55,0.02) 31px, rgba(93,64,55,0.02) 32px);
+    color: var(--brown);
+    font-family: var(--font-body);
+    font-size: 18px;
+    line-height: 1.7;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Watercolor blob decorations */
+  .watercolor-blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(40px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+  }
+  .blob-1 { width: 300px; height: 300px; background: var(--watercolor-blue); top: 10%; left: -5%; }
+  .blob-2 { width: 250px; height: 250px; background: var(--watercolor-pink); top: 35%; right: -8%; }
+  .blob-3 { width: 350px; height: 350px; background: var(--watercolor-green); top: 60%; left: 10%; }
+  .blob-4 { width: 200px; height: 200px; background: var(--watercolor-yellow); top: 80%; right: 15%; }
+  .blob-5 { width: 280px; height: 280px; background: var(--watercolor-purple); top: 5%; right: 20%; }
+
+  /* Notebook binding */
+  .notebook-binding {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 40px;
+    height: 100vh;
+    background: linear-gradient(90deg, #8d6e63 0%, #a1887f 40%, #8d6e63 100%);
+    z-index: 100;
+    box-shadow: 3px 0 8px rgba(0,0,0,0.15);
+  }
+  .notebook-binding::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 3px;
+    height: 100%;
+    background: repeating-linear-gradient(
+      180deg,
+      transparent 0px,
+      transparent 14px,
+      var(--kraft-dark) 14px,
+      var(--kraft-dark) 18px,
+      transparent 18px,
+      transparent 32px
+    );
+  }
+
+  /* Spiral holes */
+  .spiral-hole {
+    position: fixed;
+    left: 12px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #4e342e;
+    border: 2px solid #3e2723;
+    z-index: 101;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.4);
+  }
+
+  /* Main wrapper */
+  .notebook-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 60px 60px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Hand-drawn border mixin */
+  .hand-border {
+    border: 2.5px solid var(--brown);
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    padding: 24px;
+    position: relative;
+  }
+
+  /* SVG overlay for drawing effects */
+  .svg-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* --- HERO SECTION --- */
+  .hero {
+    text-align: center;
+    padding: 60px 0 50px;
+    position: relative;
+    visibility: hidden;
+  }
+
+  .hero-avatar {
+    width: 160px;
+    height: 160px;
+    margin: 0 auto 20px;
+    position: relative;
+  }
+
+  .hero-avatar-circle {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 3px solid var(--brown);
+    overflow: hidden;
+    position: relative;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Doodle face SVG */
+  .doodle-face {
+    width: 120px;
+    height: 120px;
+  }
+
+  .hero h1 {
+    font-family: var(--font-heading);
+    font-size: 4rem;
+    font-weight: 700;
+    color: var(--brown-dark);
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  .hero-subtitle {
+    font-family: var(--font-heading);
+    font-size: 1.8rem;
+    color: var(--brown-light);
+    margin-bottom: 20px;
+  }
+
+  .hero-tagline {
+    font-size: 1.1rem;
+    color: var(--brown-light);
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  /* Tape decoration */
+  .tape {
+    position: absolute;
+    width: 120px;
+    height: 30px;
+    background: rgba(255,235,150,0.55);
+    border: 1px solid rgba(200,180,80,0.3);
+    z-index: 3;
+  }
+  .tape-top { top: -12px; left: 50%; transform: translateX(-50%) rotate(-2deg); }
+
+  /* --- SECTION STYLES --- */
+  .section {
+    margin: 50px 0;
+    position: relative;
+    visibility: hidden;
+  }
+
+  .section-title {
+    font-family: var(--font-heading);
+    font-size: 2.6rem;
+    font-weight: 700;
+    color: var(--brown-dark);
+    margin-bottom: 24px;
+    position: relative;
+    display: inline-block;
+  }
+
+  .section-title svg {
+    position: absolute;
+    bottom: -6px;
+    left: -5px;
+    width: calc(100% + 10px);
+    height: 14px;
+  }
+
+  /* Underline doodle */
+  .section-title .underline-path {
+    stroke: var(--brown);
+    stroke-width: 2.5;
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  /* --- ABOUT --- */
+  .about-content {
+    font-size: 1.05rem;
+    line-height: 1.9;
+    padding: 16px 20px;
+    background: rgba(255,255,255,0.25);
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  }
+
+  /* --- SKILLS --- */
+  .skills-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 8px 0;
+  }
+
+  .skill-item {
+    padding: 10px 22px;
+    border: 2px solid var(--brown);
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    font-family: var(--font-heading);
+    font-size: 1.4rem;
+    font-weight: 600;
+    background: rgba(255,255,255,0.3);
+    position: relative;
+    cursor: default;
+    transition: transform 0.3s ease, background 0.3s ease;
+    visibility: hidden;
+  }
+
+  .skill-item:hover {
+    transform: rotate(-1deg) scale(1.05);
+    background: rgba(255,255,255,0.6);
+  }
+
+  .skill-item .skill-doodle {
+    position: absolute;
+    top: -14px;
+    right: -8px;
+    width: 24px;
+    height: 24px;
+  }
+
+  /* --- EXPERIENCE --- */
+  .timeline {
+    position: relative;
+    padding-left: 40px;
+    margin-top: 16px;
+  }
+
+  .timeline-line {
+    position: absolute;
+    left: 12px;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: none;
+  }
+
+  .timeline-line svg {
+    position: absolute;
+    top: 0;
+    left: -1px;
+    width: 5px;
+    height: 100%;
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 40px;
+    padding: 20px 24px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    border: 2px solid rgba(93,64,55,0.3);
+    visibility: hidden;
+  }
+
+  .timeline-dot {
+    position: absolute;
+    left: -38px;
+    top: 26px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 3px solid var(--brown);
+    background: var(--kraft);
+    z-index: 2;
+  }
+
+  .timeline-dot svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .timeline-date {
+    font-family: var(--font-heading);
+    font-size: 1.3rem;
+    color: var(--brown-light);
+    margin-bottom: 4px;
+  }
+
+  .timeline-role {
+    font-family: var(--font-heading);
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--brown-dark);
+    margin-bottom: 4px;
+  }
+
+  .timeline-company {
+    font-size: 1rem;
+    color: var(--brown-light);
+    margin-bottom: 8px;
+  }
+
+  .timeline-desc {
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  /* --- PROJECTS --- */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+  }
+
+  .project-card {
+    padding: 20px;
+    background: rgba(255,255,255,0.35);
+    border: 2.5px solid var(--brown);
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    position: relative;
+    visibility: hidden;
+    transition: transform 0.3s ease;
+  }
+
+  .project-card:hover {
+    transform: rotate(-1deg) translateY(-4px);
+  }
+
+  .project-icon {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 12px;
+  }
+
+  .project-card h3 {
+    font-family: var(--font-heading);
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--brown-dark);
+    margin-bottom: 8px;
+  }
+
+  .project-card p {
+    font-size: 0.93rem;
+    line-height: 1.6;
+    color: var(--brown-light);
+  }
+
+  .project-tag {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 3px 12px;
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    border: 1.5px solid var(--brown-light);
+    border-radius: 20px;
+    color: var(--brown-light);
+  }
+
+  /* --- CONTACT --- */
+  .contact-box {
+    text-align: center;
+    padding: 30px;
+  }
+
+  .contact-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 16px;
+  }
+
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 20px;
+    border: 2px solid var(--brown);
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    text-decoration: none;
+    color: var(--brown);
+    font-family: var(--font-heading);
+    font-size: 1.3rem;
+    font-weight: 600;
+    transition: transform 0.3s ease, background 0.3s ease;
+    visibility: hidden;
+  }
+
+  .contact-link:hover {
+    transform: rotate(1deg) scale(1.05);
+    background: rgba(255,255,255,0.5);
+  }
+
+  .contact-link svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* --- FOOTER --- */
+  .footer {
+    text-align: center;
+    padding: 40px 0 20px;
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    color: var(--brown-light);
+  }
+
+  .footer-doodle {
+    display: block;
+    margin: 0 auto 10px;
+    width: 120px;
+    height: 40px;
+  }
+
+  /* Coffee stain decoration */
+  .coffee-stain {
+    position: absolute;
+    border-radius: 50%;
+    border: 3px solid rgba(93,64,55,0.08);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Doodle corner decoration */
+  .corner-doodle {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .notebook-page {
+      padding: 30px 20px 40px 50px;
+    }
+    .hero h1 { font-size: 2.8rem; }
+    .hero-subtitle { font-size: 1.4rem; }
+    .section-title { font-size: 2rem; }
+    .projects-grid { grid-template-columns: 1fr; }
+    .notebook-binding { width: 25px; }
+    .spiral-hole { left: 5px; width: 14px; height: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Watercolor blobs -->
+<div class="watercolor-blob blob-1"></div>
+<div class="watercolor-blob blob-2"></div>
+<div class="watercolor-blob blob-3"></div>
+<div class="watercolor-blob blob-4"></div>
+<div class="watercolor-blob blob-5"></div>
+
+<!-- Notebook binding -->
+<div class="notebook-binding"></div>
+
+<!-- Spiral holes -->
+<div class="spiral-hole" style="top: 60px;"></div>
+<div class="spiral-hole" style="top: 140px;"></div>
+<div class="spiral-hole" style="top: 220px;"></div>
+<div class="spiral-hole" style="top: 300px;"></div>
+<div class="spiral-hole" style="top: 380px;"></div>
+<div class="spiral-hole" style="top: 460px;"></div>
+<div class="spiral-hole" style="top: 540px;"></div>
+<div class="spiral-hole" style="top: 620px;"></div>
+<div class="spiral-hole" style="top: 700px;"></div>
+<div class="spiral-hole" style="top: 780px;"></div>
+<div class="spiral-hole" style="top: 860px;"></div>
+<div class="spiral-hole" style="top: 940px;"></div>
+<div class="spiral-hole" style="top: 1020px;"></div>
+<div class="spiral-hole" style="top: 1100px;"></div>
+<div class="spiral-hole" style="top: 1180px;"></div>
+
+<!-- Main content -->
+<div class="notebook-page">
+
+  <!-- ====== HERO ====== -->
+  <section class="hero" id="hero">
+    <div class="tape tape-top"></div>
+    <div class="hero-avatar">
+      <div class="hero-avatar-circle">
+        <svg class="doodle-face" viewBox="0 0 120 120" fill="none">
+          <!-- Face outline -->
+          <path class="face-outline" d="M60 15 C35 15, 15 40, 15 65 C15 90, 35 110, 60 110 C85 110, 105 90, 105 65 C105 40, 85 15, 60 15Z" stroke="#5d4037" stroke-width="2.5" fill="#f5e6c8" stroke-linecap="round"/>
+          <!-- Hair -->
+          <path class="hair-path" d="M25 55 C25 30, 40 10, 60 10 C80 10, 95 30, 95 55 C95 45, 85 25, 60 25 C35 25, 25 45, 25 55Z" stroke="#5d4037" stroke-width="2" fill="#8d6e63" stroke-linecap="round"/>
+          <!-- Left eye -->
+          <circle class="eye-left" cx="42" cy="60" r="5" fill="#5d4037"/>
+          <!-- Right eye -->
+          <circle class="eye-right" cx="78" cy="60" r="5" fill="#5d4037"/>
+          <!-- Smile -->
+          <path class="smile-path" d="M45 80 C50 90, 70 90, 75 80" stroke="#5d4037" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <!-- Glasses -->
+          <circle class="glass-left" cx="42" cy="60" r="14" stroke="#5d4037" stroke-width="2" fill="none"/>
+          <circle class="glass-right" cx="78" cy="60" r="14" stroke="#5d4037" stroke-width="2" fill="none"/>
+          <path class="glass-bridge" d="M56 60 L64 60" stroke="#5d4037" stroke-width="2" stroke-linecap="round"/>
+          <!-- Blush -->
+          <circle class="blush-left" cx="33" cy="75" r="8" fill="rgba(236,64,122,0.15)"/>
+          <circle class="blush-right" cx="87" cy="75" r="8" fill="rgba(236,64,122,0.15)"/>
+        </svg>
+      </div>
+    </div>
+    <h1 class="hero-name">Alex Chen</h1>
+    <p class="hero-subtitle">Illustrator & UI Designer</p>
+    <p class="hero-tagline">用心画每一笔，用爱设计每一个像素。专注插画与UI设计八年，热爱将想象力变成现实。</p>
+  </section>
+
+  <!-- ====== ABOUT ====== -->
+  <section class="section" id="about">
+    <h2 class="section-title">
+      关于我
+      <svg viewBox="0 0 200 14" preserveAspectRatio="none">
+        <path class="underline-path about-underline" d="M2 8 C40 3, 80 12, 120 6 C150 2, 170 10, 198 7"/>
+      </svg>
+    </h2>
+    <div class="about-content hand-border">
+      <p>嗨！我是 Alex，一个喜欢在纸上涂涂画画的设计师。从小时候在课本边角画小人开始，到如今成为职业插画师和UI设计师，创作一直是我生活中最自然的一部分。</p>
+      <br>
+      <p>我相信好的设计应该像一首随手写的小诗——不刻意，但温暖。我擅长将手绘元素融入数字界面，让冰冷的产品拥有温度。工作之余，你可以在咖啡馆找到我，水彩本和iPad从不离手。</p>
+      <!-- Corner doodle star -->
+      <svg class="corner-doodle" style="bottom: -10px; right: -10px;" viewBox="0 0 80 80">
+        <path class="star-path" d="M40 10 L45 30 L65 30 L49 42 L55 62 L40 50 L25 62 L31 42 L15 30 L35 30Z" stroke="#5d4037" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ====== SKILLS ====== -->
+  <section class="section" id="skills">
+    <h2 class="section-title">
+      技能树
+      <svg viewBox="0 0 160 14" preserveAspectRatio="none">
+        <path class="underline-path skills-underline" d="M2 7 C30 3, 60 11, 90 5 C110 2, 130 10, 158 6"/>
+      </svg>
+    </h2>
+    <div class="skills-grid">
+      <div class="skill-item">
+        插画 Illustration
+        <svg class="skill-doodle" viewBox="0 0 24 24"><path class="skill-star" d="M12 2 L14 9 L21 9 L15 14 L17 21 L12 17 L7 21 L9 14 L3 9 L10 9Z" stroke="#5d4037" stroke-width="1.5" fill="none"/></svg>
+      </div>
+      <div class="skill-item">
+        UI 设计
+        <svg class="skill-doodle" viewBox="0 0 24 24"><circle class="skill-circle" cx="12" cy="12" r="8" stroke="#5d4037" stroke-width="1.5" fill="none"/></svg>
+      </div>
+      <div class="skill-item">
+        品牌设计 Branding
+        <svg class="skill-doodle" viewBox="0 0 24 24"><path class="skill-heart" d="M12 20 C6 15, 2 10, 6 6 C9 3, 12 7, 12 7 C12 7, 15 3, 18 6 C22 10, 18 15, 12 20Z" stroke="#5d4037" stroke-width="1.5" fill="none"/></svg>
+      </div>
+      <div class="skill-item">
+        水彩 Watercolor
+        <svg class="skill-doodle" viewBox="0 0 24 24"><path class="skill-drop" d="M12 3 C12 3, 5 12, 5 16 C5 20, 8 22, 12 22 C16 22, 19 20, 19 16 C19 12, 12 3, 12 3Z" stroke="#5d4037" stroke-width="1.5" fill="none"/></svg>
+      </div>
+      <div class="skill-item">
+        数字艺术 Digital Art
+        <svg class="skill-doodle" viewBox="0 0 24 24"><path class="skill-bolt" d="M13 2 L5 14 L11 14 L10 22 L19 10 L13 10Z" stroke="#5d4037" stroke-width="1.5" fill="none"/></svg>
+      </div>
+      <div class="skill-item">
+        Procreate
+      </div>
+      <div class="skill-item">
+        Figma
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== EXPERIENCE ====== -->
+  <section class="section" id="experience">
+    <h2 class="section-title">
+      经历画册
+      <svg viewBox="0 0 200 14" preserveAspectRatio="none">
+        <path class="underline-path exp-underline" d="M2 8 C50 2, 100 12, 150 5 C175 2, 190 9, 198 7"/>
+      </svg>
+    </h2>
+    <div class="timeline">
+      <!-- Timeline dashed line SVG -->
+      <div class="timeline-line">
+        <svg class="timeline-svg" viewBox="0 0 5 800" preserveAspectRatio="none">
+          <path class="timeline-path" d="M2.5 0 L2.5 800" stroke="#5d4037" stroke-width="2.5" fill="none" stroke-dasharray="8 6" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <!-- Item 1 -->
+      <div class="timeline-item">
+        <div class="timeline-dot">
+          <svg viewBox="0 0 20 20"><circle class="dot-inner" cx="10" cy="10" r="5" fill="#5d4037"/></svg>
+        </div>
+        <div class="timeline-date">2022 - 至今</div>
+        <div class="timeline-role">高级UI设计师 & 插画师</div>
+        <div class="timeline-company">星空创意工作室 StarSky Creative</div>
+        <div class="timeline-desc">负责品牌视觉体系搭建与插画系统设计。主导了多个千万级用户产品的视觉升级，将手绘风格融入数字界面，用户满意度提升 35%。带领 5 人设计团队，建立设计规范库。</div>
+      </div>
+
+      <!-- Item 2 -->
+      <div class="timeline-item">
+        <div class="timeline-dot">
+          <svg viewBox="0 0 20 20"><circle class="dot-inner" cx="10" cy="10" r="5" fill="#5d4037"/></svg>
+        </div>
+        <div class="timeline-date">2019 - 2022</div>
+        <div class="timeline-role">UI 设计师</div>
+        <div class="timeline-company">墨迹科技 MoJi Tech</div>
+        <div class="timeline-desc">负责移动端应用的界面设计与交互动效。参与设计了 3 款 App 的完整 UI，其中「墨迹天气」皮肤设计获公司年度最佳创意奖。擅长将复杂功能以简洁直观的方式呈现。</div>
+      </div>
+
+      <!-- Item 3 -->
+      <div class="timeline-item">
+        <div class="timeline-dot">
+          <svg viewBox="0 0 20 20"><circle class="dot-inner" cx="10" cy="10" r="5" fill="#5d4037"/></svg>
+        </div>
+        <div class="timeline-date">2017 - 2019</div>
+        <div class="timeline-role">插画师 / 视觉设计实习生</div>
+        <div class="timeline-company">彩虹设计事务所 Rainbow Design</div>
+        <div class="timeline-desc">为多家品牌客户创作商业插画与视觉素材。从零学习UI设计，参与电商活动页面设计。这段经历让我同时掌握了传统手绘和数字设计的技能。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== PROJECTS ====== -->
+  <section class="section" id="projects">
+    <h2 class="section-title">
+      创作集
+      <svg viewBox="0 0 160 14" preserveAspectRatio="none">
+        <path class="underline-path proj-underline" d="M2 7 C40 2, 80 12, 120 5 C140 3, 155 9, 158 7"/>
+      </svg>
+    </h2>
+    <div class="projects-grid">
+
+      <div class="project-card">
+        <svg class="project-icon" viewBox="0 0 60 60" fill="none">
+          <path class="proj-icon-path" d="M10 50 L10 15 L25 5 L50 5 L50 50 Z" stroke="#5d4037" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="proj-icon-path" d="M10 15 L25 15 L25 5" stroke="#5d4037" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <circle cx="30" cy="32" r="10" stroke="#5d4037" stroke-width="2" fill="rgba(102,187,106,0.2)"/>
+          <path d="M26 32 L29 35 L35 28" stroke="#5d4037" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </svg>
+        <h3>「小森林」主题UI套件</h3>
+        <p>一套手绘风格移动端UI组件库，包含 120+ 组件，水彩质感，温暖治愈。</p>
+        <span class="project-tag">UI 设计</span>
+      </div>
+
+      <div class="project-card">
+        <svg class="project-icon" viewBox="0 0 60 60" fill="none">
+          <path class="proj-icon-path" d="M8 50 Q10 15, 30 10 Q50 15, 52 50" stroke="#5d4037" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path class="proj-icon-path" d="M20 35 Q25 25, 30 30 Q35 35, 40 25" stroke="#5d4037" stroke-width="2" fill="rgba(236,64,122,0.15)" stroke-linecap="round"/>
+          <circle cx="22" cy="22" r="3" fill="rgba(66,165,245,0.3)" stroke="#5d4037" stroke-width="1.5"/>
+          <circle cx="38" cy="20" r="2" fill="rgba(255,213,79,0.4)" stroke="#5d4037" stroke-width="1.5"/>
+        </svg>
+        <h3>「城市漫步」插画系列</h3>
+        <p>一组记录城市角落水彩插画，在社交平台获得 10w+ 点赞，被多家媒体转载。</p>
+        <span class="project-tag">插画</span>
+      </div>
+
+      <div class="project-card">
+        <svg class="project-icon" viewBox="0 0 60 60" fill="none">
+          <rect class="proj-icon-path" x="8" y="8" width="44" height="44" rx="4" stroke="#5d4037" stroke-width="2.5" fill="none"/>
+          <path class="proj-icon-path" d="M8 20 L52 20" stroke="#5d4037" stroke-width="2"/>
+          <circle cx="16" cy="14" r="2.5" fill="#e57373"/>
+          <circle cx="24" cy="14" r="2.5" fill="#ffb74d"/>
+          <circle cx="32" cy="14" r="2.5" fill="#81c784"/>
+          <rect x="14" y="28" width="14" height="16" rx="2" stroke="#5d4037" stroke-width="1.5" fill="rgba(149,117,205,0.15)"/>
+          <rect x="34" y="28" width="10" height="8" rx="2" stroke="#5d4037" stroke-width="1.5" fill="rgba(66,165,245,0.15)"/>
+        </svg>
+        <h3>云端画板 SaaS 产品</h3>
+        <p>为在线协作画板产品设计完整界面，支持多人实时绘画，覆盖 Web 和平板端。</p>
+        <span class="project-tag">产品设计</span>
+      </div>
+
+      <div class="project-card">
+        <svg class="project-icon" viewBox="0 0 60 60" fill="none">
+          <path class="proj-icon-path" d="M30 8 L35 20 L48 22 L38 32 L41 45 L30 38 L19 45 L22 32 L12 22 L25 20Z" stroke="#5d4037" stroke-width="2.5" fill="rgba(255,213,79,0.2)" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="proj-icon-path" d="M25 24 L28 28 L36 20" stroke="#5d4037" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </svg>
+        <h3>「星辰」品牌视觉系统</h3>
+        <p>为新锐咖啡品牌打造全套视觉识别，包含Logo、包装、插画及周边产品设计。</p>
+        <span class="project-tag">品牌设计</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ====== CONTACT ====== -->
+  <section class="section" id="contact">
+    <h2 class="section-title" style="display: block; text-align: center;">
+      找到我
+      <svg viewBox="0 0 120 14" preserveAspectRatio="none" style="left: calc(50% - 60px); width: 120px;">
+        <path class="underline-path contact-underline" d="M2 7 C30 2, 60 12, 118 7"/>
+      </svg>
+    </h2>
+    <div class="contact-box hand-border">
+      <p style="font-size: 1.05rem;">如果你也喜欢画画、热爱设计，或者只是想聊聊天，随时欢迎联系我！</p>
+      <div class="contact-links">
+        <a href="mailto:alex@example.com" class="contact-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#5d4037" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 5 L12 14 L22 5"/></svg>
+          邮箱
+        </a>
+        <a href="#" class="contact-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#5d4037" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M4 12 C4 8, 8 4, 12 4 C16 4, 20 8, 20 12 C20 16, 16 20, 12 20"/><circle cx="12" cy="2" r="1.5" fill="#5d4037"/></svg>
+          Dribbble
+        </a>
+        <a href="#" class="contact-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#5d4037" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="12" r="5"/><circle cx="18" cy="6" r="1" fill="#5d4037"/></svg>
+          Instagram
+        </a>
+        <a href="#" class="contact-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#5d4037" stroke-width="2" stroke-linecap="round"><path d="M12 2 C6.5 2, 2 6.5, 2 12 C2 16, 4.5 19.5, 8 21 L9 17.5 C6.5 16.5, 5 14, 5 12 C5 8.1, 8.1 5, 12 5 C15.9 5, 19 8.1, 19 12 C19 14 17.5 16.5 15 17.5 L16 21 C19.5 19.5, 22 16, 22 12 C22 6.5, 17.5 2, 12 2Z"/></svg>
+          Behance
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer doodle -->
+  <div class="footer">
+    <svg class="footer-doodle" viewBox="0 0 120 40" fill="none">
+      <path class="footer-heart" d="M50 25 C44 20, 40 15, 44 11 C47 8, 50 12, 50 12 C50 12, 53 8, 56 11 C60 15, 56 20, 50 25Z" stroke="#5d4037" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path class="footer-squiggle" d="M5 20 C15 15, 25 25, 35 18 C40 15, 45 22, 50 20" stroke="#5d4037" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path class="footer-squiggle2" d="M50 20 C55 22, 60 15, 65 18 C75 25, 85 15, 95 20 C100 22, 110 17, 115 20" stroke="#5d4037" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    </svg>
+    <p>用画笔记录生活 ~ Alex Chen 2026</p>
+  </div>
+
+</div><!-- /notebook-page -->
+
+<!-- GSAP -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/DrawSVGPlugin.min.js"></script>
+
+<script>
+gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin);
+
+// Utility: random in range
+function rand(min, max) { return Math.random() * (max - min) + min; }
+
+// ========== WATERCOLOR BLOBS ==========
+gsap.to('.watercolor-blob', {
+  scale: 1,
+  opacity: 1,
+  duration: 2,
+  ease: 'elastic.out(1, 0.5)',
+  stagger: { each: 0.3, from: 'random' }
+});
+
+// Initial state
+gsap.set('.watercolor-blob', { scale: 0, opacity: 0 });
+
+gsap.to('.watercolor-blob', {
+  scale: 1,
+  opacity: 1,
+  duration: 2.5,
+  ease: 'elastic.out(1, 0.4)',
+  stagger: { each: 0.4, from: 'random' },
+  delay: 0.3
+});
+
+// ========== HERO SECTION ==========
+const heroTl = gsap.timeline({ delay: 0.5 });
+
+// Avatar drawing
+gsap.set('.hero', { visibility: 'visible' });
+
+heroTl
+  .from('.hero-avatar-circle', {
+    scale: 0,
+    rotation: rand(-15, 15),
+    duration: 0.8,
+    ease: 'back.out(1.7)'
+  })
+  .from('.face-outline', {
+    drawSVG: '0%',
+    duration: 1,
+    ease: 'power2.out'
+  }, '-=0.3')
+  .from('.hair-path', {
+    drawSVG: '0%',
+    duration: 0.8,
+    ease: 'power2.out'
+  }, '-=0.5')
+  .from('.glass-left, .glass-right, .glass-bridge', {
+    drawSVG: '0%',
+    duration: 0.6,
+    stagger: 0.1,
+    ease: 'power2.out'
+  }, '-=0.3')
+  .from('.eye-left, .eye-right', {
+    scale: 0,
+    duration: 0.3,
+    stagger: 0.1,
+    ease: 'back.out(3)'
+  }, '-=0.2')
+  .from('.smile-path', {
+    drawSVG: '0%',
+    duration: 0.5,
+    ease: 'power2.out'
+  }, '-=0.2')
+  .from('.blush-left, .blush-right', {
+    scale: 0,
+    opacity: 0,
+    duration: 0.5,
+    stagger: 0.1,
+    ease: 'elastic.out(1, 0.5)'
+  }, '-=0.2')
+  .from('.hero-name', {
+    y: 30,
+    autoAlpha: 0,
+    duration: 0.7,
+    ease: 'back.out(1.7)'
+  }, '-=0.3')
+  .from('.hero-subtitle', {
+    y: 20,
+    autoAlpha: 0,
+    duration: 0.6,
+    ease: 'back.out(1.7)'
+  }, '-=0.3')
+  .from('.hero-tagline', {
+    y: 15,
+    autoAlpha: 0,
+    duration: 0.5,
+    ease: 'power2.out'
+  }, '-=0.2')
+  .from('.tape-top', {
+    scaleX: 0,
+    duration: 0.4,
+    ease: 'back.out(1.7)'
+  }, '-=0.8');
+
+// ========== ABOUT SECTION ==========
+gsap.set('#about', { visibility: 'visible' });
+
+gsap.from('#about .section-title', {
+  scrollTrigger: {
+    trigger: '#about',
+    start: 'top 85%',
+    toggleActions: 'play none none reverse'
+  },
+  x: -40,
+  autoAlpha: 0,
+  rotation: -3,
+  duration: 0.7,
+  ease: 'back.out(1.7)'
+});
+
+gsap.from('.about-underline', {
+  scrollTrigger: {
+    trigger: '#about',
+    start: 'top 85%',
+    toggleActions: 'play none none reverse'
+  },
+  drawSVG: '0%',
+  duration: 1,
+  ease: 'power2.out'
+});
+
+gsap.from('.about-content', {
+  scrollTrigger: {
+    trigger: '#about .about-content',
+    start: 'top 85%',
+    toggleActions: 'play none none reverse'
+  },
+  autoAlpha: 0,
+  y: 30,
+  rotation: rand(-1, 1),
+  duration: 0.8,
+  ease: 'back.out(1.7)'
+});
+
+gsap.from('.star-path', {
+  scrollTrigger: {
+    trigger: '#about .about-content',
+    start: 'top 80%',
+    toggleActions: 'play none none reverse'
+  },
+  drawSVG: '0%',
+  duration: 1.2,
+  ease: 'power2.out'
+});
+
+// ========== SKILLS SECTION ==========
+gsap.set('#skills', { visibility: 'visible' });
+
+gsap.from('#skills .section-title', {
+  scrollTrigger: {
+    trigger: '#skills',
+    start: 'top 85%',
+    toggleActions: 'play none none reverse'
+  },
+  x: -40,
+  autoAlpha: 0,
+  rotation: 2,
+  duration: 0.7,
+  ease: 'back.out(1.7)'
+});
+
+gsap.from('.skills-underline', {
+  scrollTrigger: {
+    trigger: '#skills',
+    start: 'top 85%',
+    toggleActions: 'play none none reverse'
+  },
+  drawSVG: '0%',
+  duration: 1,
+  ease: 'power2.out'
+});
+
+// Skill items - stagger with random rotation
+document.querySelectorAll('.skill-item').forEach((item, i) => {
+  gsap.set(item, { visibility: 'visible' });
+  gsap.from(item, {
+    scrollTrigger: {
+      trigger: '#skills',
+      start: 'top 80%',
+      toggleActions: 'play none none reverse'
+    },
+    scale: 0,
+    rotation: rand(-20, 20),
+    autoAlpha: 0,
+    duration: 0.6,
+    delay: i * 0.08,
+    ease: 'back.out(1.7)'
+  });
+
+  // Draw doodle on each skill
+  const doodle = item.querySelectorAll('.skill-star, .skill-circle, .skill-heart, .skill-drop, .skill-bolt');
+  if (doodle.length) {
+    gsap.from(doodle, {
+      scrollTrigger: {
+        trigger: '#skills',
+        start: 'top 75%',
+        toggleActions: 'play none none reverse'
+      },
+      drawSVG: '0%',
+      duration: 0.8,
+      delay: i * 0.08 + 0.3,
+      ease: 'power2.out'
+    });
+  }
+});
+
+// ========== EXPERIENCE SECTION ==========
+gsap.set('#experience', { visibility: 'visible' });
+
+gsap.from('#experience .section-title', {
+  scrollTrigger: {
+    trigger: '#experience',
+    start: 'top 85%',
+    toggleActions: 'play none none reverse'
+  },
+  x: -40,
+  autoAlpha: 0,
+  rotation: -2,
+  duration: 0.7,
+  ease: 'back.out(1.7)'
+});
+
+gsap.from('.exp-underline', {
+  scrollTrigger: {
+    trigger: '#experience',
+    start: 'top 85%',
+    toggleActions: 'play none none reverse'
+  },
+  drawSVG: '0%',
+  duration: 1,
+  ease: 'power2.out'
+});
+
+// Timeline dashed line draw
+gsap.from('.timeline-path', {
+  scrollTrigger: {
+    trigger: '.timeline',
+    start: 'top 80%',
+    end: 'bottom 40%',
+    scrub: 1
+  },
+  drawSVG: '0%'
+});
+
+// Timeline items - page flip style
+document.querySelectorAll('.timeline-item').forEach((item, i) => {
+  gsap.set(item, { visibility: 'visible' });
+
+  gsap.from(item, {
+    scrollTrigger: {
+      trigger: item,
+      start: 'top 85%',
+      toggleActions: 'play none none reverse'
+    },
+    x: i % 2 === 0 ? -60 : 60,
+    rotationY: i % 2 === 0 ? -15 : 15,
+    autoAlpha: 0,
+    duration: 0.9,
+    ease: 'back.out(1.4)'
+  });
+
+  // Dot bounce
+  const dotInner = item.querySelector('.dot-inner');
+  if (dotInner) {
+    gsap.from(dotInner, {
+      scrollTrigger: {
+        trigger: item,
+        start: 'top 85%',
+        toggleActions: 'play none none reverse'
+      },
+      scale: 0,
+      duration: 0.5,
+      delay: 0.3,
+      ease: 'elastic.out(1, 0.4)'
+    });
+  }
+});
+
+// ========== PROJECTS SECTION ==========
+gsap.set('#projects', { visibility: 'visible' });
+
+gsap.from('#projects .section-title', {
+  scrollTrigger: {
+    trigger: '#projects',
+    start: 'top 85%',
+    toggleActions: 'play none none reverse'
+  },
+  x: 40,
+  autoAlpha: 0,
+  rotation: 3,
+  duration: 0.7,
+  ease: 'back.out(1.7)'
+});
+
+gsap.from('.proj-underline', {
+  scrollTrigger: {
+    trigger: '#projects',
+    start: 'top 85%',
+    toggleActions: 'play none none reverse'
+  },
+  drawSVG: '0%',
+  duration: 1,
+  ease: 'power2.out'
+});
+
+// Project cards - stagger with wobble
+document.querySelectorAll('.project-card').forEach((card, i) => {
+  gsap.set(card, { visibility: 'visible' });
+
+  gsap.from(card, {
+    scrollTrigger: {
+      trigger: '#projects .projects-grid',
+      start: 'top 80%',
+      toggleActions: 'play none none reverse'
+    },
+    y: 60,
+    rotation: rand(-5, 5),
+    scale: 0.8,
+    autoAlpha: 0,
+    duration: 0.8,
+    delay: i * 0.15,
+    ease: 'back.out(1.7)'
+  });
+
+  // Project icons draw in
+  const iconPaths = card.querySelectorAll('.proj-icon-path');
+  if (iconPaths.length) {
+    gsap.from(iconPaths, {
+      scrollTrigger: {
+        trigger: '#projects .projects-grid',
+        start: 'top 75%',
+        toggleActions: 'play none none reverse'
+      },
+      drawSVG: '0%',
+      duration: 1,
+      delay: i * 0.15 + 0.4,
+      stagger: 0.15,
+      ease: 'power2.out'
+    });
+  }
+});
+
+// ========== CONTACT SECTION ==========
+gsap.set('#contact', { visibility: 'visible' });
+
+gsap.from('#contact .section-title', {
+  scrollTrigger: {
+    trigger: '#contact',
+    start: 'top 85%',
+    toggleActions: 'play none none reverse'
+  },
+  y: -30,
+  autoAlpha: 0,
+  duration: 0.7,
+  ease: 'back.out(1.7)'
+});
+
+gsap.from('.contact-underline', {
+  scrollTrigger: {
+    trigger: '#contact',
+    start: 'top 85%',
+    toggleActions: 'play none none reverse'
+  },
+  drawSVG: '0%',
+  duration: 1,
+  ease: 'power2.out'
+});
+
+gsap.from('.contact-box', {
+  scrollTrigger: {
+    trigger: '.contact-box',
+    start: 'top 85%',
+    toggleActions: 'play none none reverse'
+  },
+  scale: 0.9,
+  autoAlpha: 0,
+  rotation: rand(-2, 2),
+  duration: 0.8,
+  ease: 'back.out(1.7)'
+});
+
+// Contact links stagger
+document.querySelectorAll('.contact-link').forEach((link, i) => {
+  gsap.set(link, { visibility: 'visible' });
+  gsap.from(link, {
+    scrollTrigger: {
+      trigger: '.contact-links',
+      start: 'top 90%',
+      toggleActions: 'play none none reverse'
+    },
+    y: 30,
+    rotation: rand(-10, 10),
+    scale: 0.5,
+    autoAlpha: 0,
+    duration: 0.6,
+    delay: i * 0.1,
+    ease: 'back.out(1.7)'
+  });
+});
+
+// ========== FOOTER ==========
+gsap.from('.footer-heart', {
+  scrollTrigger: {
+    trigger: '.footer',
+    start: 'top 90%',
+    toggleActions: 'play none none reverse'
+  },
+  drawSVG: '0%',
+  duration: 1.2,
+  ease: 'power2.out'
+});
+
+gsap.from('.footer-squiggle, .footer-squiggle2', {
+  scrollTrigger: {
+    trigger: '.footer',
+    start: 'top 90%',
+    toggleActions: 'play none none reverse'
+  },
+  drawSVG: '0%',
+  duration: 1,
+  stagger: 0.2,
+  ease: 'power2.out'
+});
+
+gsap.from('.footer p', {
+  scrollTrigger: {
+    trigger: '.footer',
+    start: 'top 90%',
+    toggleActions: 'play none none reverse'
+  },
+  y: 10,
+  autoAlpha: 0,
+  duration: 0.6,
+  ease: 'power2.out'
+});
+
+// ========== CONTINUOUS IDLE WOBBLE ==========
+// Subtle breathing/wobble on key elements for hand-drawn feel
+gsap.to('.hero-avatar-circle', {
+  rotation: 1.5,
+  duration: 3,
+  yoyo: true,
+  repeat: -1,
+  ease: 'sine.inOut'
+});
+
+gsap.to('.hero-name', {
+  rotation: 0.5,
+  duration: 4,
+  yoyo: true,
+  repeat: -1,
+  ease: 'sine.inOut'
+});
+
+// Skill items gentle float
+document.querySelectorAll('.skill-item').forEach((item) => {
+  gsap.to(item, {
+    y: rand(-2, 2),
+    rotation: rand(-0.5, 0.5),
+    duration: rand(2, 4),
+    yoyo: true,
+    repeat: -1,
+    ease: 'sine.inOut'
+  });
+});
+
+// ========== PARALLAX on watercolor blobs ==========
+document.querySelectorAll('.watercolor-blob').forEach((blob) => {
+  gsap.to(blob, {
+    y: rand(-40, 40),
+    x: rand(-20, 20),
+    scrollTrigger: {
+      trigger: blob,
+      start: 'top bottom',
+      end: 'bottom top',
+      scrub: 2
+    }
+  });
+});
+</script>
+
+</body>
+</html>

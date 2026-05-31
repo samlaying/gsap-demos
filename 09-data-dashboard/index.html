@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alex Chen - Data Dashboard Resume</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d28;
+    --green: #00e396;
+    --blue: #008ffb;
+    --orange: #feb019;
+    --purple: #775dd0;
+    --text: #e0e0e0;
+    --text-dim: #6b7280;
+    --border: #2a2d3a;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* Header */
+  .header {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(0,131,251,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 50%, rgba(0,227,150,0.06) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 30px;
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0,227,150,0.4); }
+    50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(0,227,150,0); }
+  }
+
+  .name-title {
+    font-size: clamp(48px, 8vw, 80px);
+    font-weight: 700;
+    letter-spacing: -2px;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #fff 0%, var(--blue) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .role-title {
+    font-size: clamp(16px, 2.5vw, 22px);
+    color: var(--text-dim);
+    margin-bottom: 50px;
+    letter-spacing: 3px;
+  }
+
+  .metric-cards {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 800px;
+  }
+
+  .metric-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 36px;
+    text-align: center;
+    min-width: 180px;
+    position: relative;
+    overflow: hidden;
+    visibility: hidden;
+  }
+
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .metric-card:nth-child(1)::before { background: var(--green); }
+  .metric-card:nth-child(2)::before { background: var(--blue); }
+  .metric-card:nth-child(3)::before { background: var(--orange); }
+
+  .metric-value {
+    font-size: 42px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    position: relative;
+  }
+
+  .metric-card:nth-child(1) .metric-value { color: var(--green); }
+  .metric-card:nth-child(2) .metric-value { color: var(--blue); }
+  .metric-card:nth-child(3) .metric-value { color: var(--orange); }
+
+  .metric-unit {
+    font-size: 20px;
+    font-weight: 400;
+  }
+
+  .metric-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  /* Section */
+  .section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 80px 20px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+
+  .section-tag {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 4px 12px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+
+  .section-title {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -1px;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--border), transparent);
+  }
+
+  /* Charts Grid */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+
+  @media (max-width: 768px) {
+    .charts-grid { grid-template-columns: 1fr; }
+  }
+
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .chart-card-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .chart-card-subtitle {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 24px;
+    letter-spacing: 1px;
+  }
+
+  .chart-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+  }
+
+  .chart-container svg {
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+  }
+
+  /* Radar Labels */
+  .radar-label {
+    font-size: 11px;
+    fill: var(--text-dim);
+    text-anchor: middle;
+  }
+
+  .radar-value {
+    font-size: 10px;
+    fill: var(--green);
+    font-weight: 600;
+    text-anchor: middle;
+  }
+
+  /* Bubble chart */
+  .bubble-label {
+    font-size: 10px;
+    fill: #fff;
+    text-anchor: middle;
+    pointer-events: none;
+    font-weight: 600;
+  }
+
+  /* Bar Charts */
+  .bar-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 16px;
+  }
+
+  .bar-label {
+    width: 120px;
+    font-size: 12px;
+    color: var(--text-dim);
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 32px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transform-origin: left center;
+    transform: scaleX(0);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 10px;
+    position: relative;
+  }
+
+  .bar-fill-value {
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+  }
+
+  /* Timeline */
+  .timeline-section {
+    padding: 80px 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .timeline-svg-container {
+    width: 100%;
+    overflow-x: auto;
+    padding: 20px 0;
+  }
+
+  .timeline-svg-container svg {
+    min-width: 800px;
+  }
+
+  .timeline-item {
+    opacity: 0;
+  }
+
+  .timeline-year {
+    font-size: 13px;
+    fill: var(--blue);
+    font-weight: 700;
+  }
+
+  .timeline-role {
+    font-size: 12px;
+    fill: var(--text);
+    font-weight: 600;
+  }
+
+  .timeline-company {
+    font-size: 10px;
+    fill: var(--text-dim);
+  }
+
+  .timeline-desc {
+    font-size: 9px;
+    fill: var(--text-dim);
+  }
+
+  /* Projects */
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px;
+  }
+
+  .project-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    visibility: hidden;
+  }
+
+  .project-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .project-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .project-desc {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  .project-metrics {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .project-metric {
+    flex: 1;
+    min-width: 80px;
+  }
+
+  .project-metric-val {
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  .project-metric-label {
+    font-size: 10px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .project-bar-track {
+    width: 100%;
+    height: 6px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 3px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+
+  .project-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 60px 20px;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 12px;
+    letter-spacing: 2px;
+  }
+
+  .footer .blink {
+    animation: blink-cursor 1s step-end infinite;
+  }
+
+  @keyframes blink-cursor {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* Jitter animation class */
+  .jitter {
+    display: inline-block;
+  }
+
+  /* Full-width chart card */
+  .chart-card.full-width {
+    grid-column: 1 / -1;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="status-bar">
+    <div class="status-dot"></div>
+    <span>SYSTEM ONLINE &mdash; RESUME DATA STREAM</span>
+  </div>
+  <h1 class="name-title">Alex Chen</h1>
+  <p class="role-title">Data Engineer & Analyst</p>
+  <div class="metric-cards">
+    <div class="metric-card">
+      <div class="metric-value"><span class="counter" data-target="8">0</span><span class="metric-unit">+</span></div>
+      <div class="metric-label">Years Experience</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value"><span class="counter" data-target="50">0</span><span class="metric-unit">+</span></div>
+      <div class="metric-label">Projects Delivered</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value"><span class="counter" data-target="10">0</span><span class="metric-unit">M+</span></div>
+      <div class="metric-label">Users Impacted</div>
+    </div>
+  </div>
+</header>
+
+<!-- ABILITY RADAR + SKILL BUBBLES -->
+<section class="section">
+  <div class="section-header">
+    <span class="section-tag">01</span>
+    <h2 class="section-title">Capability Matrix</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="charts-grid">
+    <!-- Radar Chart -->
+    <div class="chart-card">
+      <div class="chart-card-title">
+        <svg width="14" height="14" viewBox="0 0 14 14"><polygon points="7,1 9,5 13,5 10,8 11,12 7,10 3,12 4,8 1,5 5,5" fill="none" stroke="#00e396" stroke-width="1.5"/></svg>
+        Personality Radar
+      </div>
+      <div class="chart-card-subtitle">Multi-dimensional ability assessment</div>
+      <div class="chart-container">
+        <svg id="radarChart" viewBox="0 0 400 400" width="400" height="400">
+          <defs>
+            <linearGradient id="radarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#00e396" stop-opacity="0.3"/>
+              <stop offset="100%" stop-color="#008ffb" stop-opacity="0.15"/>
+            </linearGradient>
+          </defs>
+          <!-- Grid hexagons -->
+          <g id="radarGrid"></g>
+          <!-- Axis lines -->
+          <g id="radarAxes"></g>
+          <!-- Data polygon -->
+          <polygon id="radarData" fill="url(#radarGrad)" stroke="#00e396" stroke-width="2" points="200,200"/>
+          <!-- Data points -->
+          <g id="radarPoints"></g>
+          <!-- Labels -->
+          <g id="radarLabels"></g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Bubble Chart -->
+    <div class="chart-card">
+      <div class="chart-card-title">
+        <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="#008ffb" stroke-width="1.5"/></svg>
+        Skill Universe
+      </div>
+      <div class="chart-card-subtitle">Interactive skill distribution &mdash; bubble size = proficiency</div>
+      <div class="chart-container">
+        <svg id="bubbleChart" viewBox="0 0 400 350" width="400" height="350">
+          <defs>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+              <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <g id="bubbles"></g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section class="timeline-section">
+  <div class="section-header">
+    <span class="section-tag">02</span>
+    <h2 class="section-title">Career Timeline</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="timeline-svg-container">
+    <svg id="timelineSvg" viewBox="0 0 1000 280" width="100%" height="280">
+      <!-- Main line -->
+      <line id="timelineLine" x1="60" y1="100" x2="940" y2="100" stroke="#2a2d3a" stroke-width="2" stroke-dasharray="900" stroke-dashoffset="900"/>
+      <!-- Items will be added by JS -->
+      <g id="timelineItems"></g>
+    </svg>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="section">
+  <div class="section-header">
+    <span class="section-tag">03</span>
+    <h2 class="section-title">Project Analytics</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- Project Bar Chart -->
+  <div class="chart-card full-width" style="margin-bottom:32px;">
+    <div class="chart-card-title">
+      <svg width="14" height="14" viewBox="0 0 14 14"><rect x="1" y="3" width="12" height="8" rx="1" fill="none" stroke="#feb019" stroke-width="1.5"/></svg>
+      Project Impact Metrics
+    </div>
+    <div class="chart-card-subtitle">Quantified results across key projects</div>
+    <div id="projectBars"></div>
+  </div>
+
+  <!-- Project Detail Cards -->
+  <div class="project-grid" id="projectGrid">
+    <div class="project-card">
+      <span class="project-tag" style="background:rgba(0,227,150,0.15);color:#00e396;">Real-time Platform</span>
+      <h3 class="project-title">Data Pipeline Platform</h3>
+      <p class="project-desc">Built a real-time data processing platform handling 5M+ events/day with sub-second latency. Reduced data processing time by 60% and improved data quality score to 99.7%.</p>
+      <div class="project-metrics">
+        <div class="project-metric">
+          <div class="project-metric-val" style="color:#00e396;"><span class="counter" data-target="5">0</span>M</div>
+          <div class="project-metric-label">Events / Day</div>
+          <div class="project-bar-track"><div class="project-bar-fill" style="background:#00e396;width:85%"></div></div>
+        </div>
+        <div class="project-metric">
+          <div class="project-metric-val" style="color:#008ffb;"><span class="counter" data-target="60">0</span>%</div>
+          <div class="project-metric-label">Time Saved</div>
+          <div class="project-bar-track"><div class="project-bar-fill" style="background:#008ffb;width:60%"></div></div>
+        </div>
+        <div class="project-metric">
+          <div class="project-metric-val" style="color:#feb019;">99.7%</div>
+          <div class="project-metric-label">Quality Score</div>
+          <div class="project-bar-track"><div class="project-bar-fill" style="background:#feb019;width:99.7%"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="project-card">
+      <span class="project-tag" style="background:rgba(0,143,251,0.15);color:#008ffb;">ML System</span>
+      <h3 class="project-title">Recommendation Engine</h3>
+      <p class="project-desc">Designed and deployed a machine learning recommendation system serving 10M+ users. Achieved 35% improvement in click-through rate and 25% increase in user engagement metrics.</p>
+      <div class="project-metrics">
+        <div class="project-metric">
+          <div class="project-metric-val" style="color:#008ffb;"><span class="counter" data-target="10">0</span>M</div>
+          <div class="project-metric-label">Users Served</div>
+          <div class="project-bar-track"><div class="project-bar-fill" style="background:#008ffb;width:90%"></div></div>
+        </div>
+        <div class="project-metric">
+          <div class="project-metric-val" style="color:#00e396;"><span class="counter" data-target="35">0</span>%</div>
+          <div class="project-metric-label">CTR Boost</div>
+          <div class="project-bar-track"><div class="project-bar-fill" style="background:#00e396;width:35%"></div></div>
+        </div>
+        <div class="project-metric">
+          <div class="project-metric-val" style="color:#feb019;"><span class="counter" data-target="25">0</span>%</div>
+          <div class="project-metric-label">Engagement Up</div>
+          <div class="project-bar-track"><div class="project-bar-fill" style="background:#feb019;width:25%"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="project-card">
+      <span class="project-tag" style="background:rgba(254,176,25,0.15);color:#feb019;">Analytics</span>
+      <h3 class="project-title">Business Intelligence Hub</h3>
+      <p class="project-desc">Architected an enterprise BI platform consolidating 20+ data sources. Delivered 100+ automated reports and dashboards, serving 500+ daily active internal users across 8 departments.</p>
+      <div class="project-metrics">
+        <div class="project-metric">
+          <div class="project-metric-val" style="color:#feb019;"><span class="counter" data-target="20">0</span>+</div>
+          <div class="project-metric-label">Data Sources</div>
+          <div class="project-bar-track"><div class="project-bar-fill" style="background:#feb019;width:75%"></div></div>
+        </div>
+        <div class="project-metric">
+          <div class="project-metric-val" style="color:#00e396;"><span class="counter" data-target="100">0</span>+</div>
+          <div class="project-metric-label">Dashboards</div>
+          <div class="project-bar-track"><div class="project-bar-fill" style="background:#00e396;width:95%"></div></div>
+        </div>
+        <div class="project-metric">
+          <div class="project-metric-val" style="color:#008ffb;"><span class="counter" data-target="500">0</span>+</div>
+          <div class="project-metric-label">Daily Users</div>
+          <div class="project-bar-track"><div class="project-bar-fill" style="background:#008ffb;width:80%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p>DASHBOARD RESUME v2.0 &mdash; DATA STREAM ACTIVE<span class="blink">_</span></p>
+</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+// ========== DATA ==========
+const radarData = {
+  labels: ['Leadership', 'Technical', 'Communication', 'Creativity', 'Execution', 'Learning'],
+  values: [85, 95, 80, 75, 90, 88]
+};
+
+const skillBubbles = [
+  { name: 'Python', r: 48, x: 200, y: 175, color: '#00e396' },
+  { name: 'SQL', r: 42, x: 120, y: 130, color: '#008ffb' },
+  { name: 'Spark', r: 36, x: 290, y: 120, color: '#feb019' },
+  { name: 'ML', r: 34, x: 310, y: 220, color: '#775dd0' },
+  { name: 'Data Viz', r: 30, x: 90, y: 230, color: '#008ffb' },
+  { name: 'Statistics', r: 28, x: 200, y: 280, color: '#00e396' },
+  { name: 'Airflow', r: 25, x: 330, y: 170, color: '#feb019' },
+  { name: 'AWS', r: 27, x: 60, y: 175, color: '#775dd0' },
+  { name: 'Kafka', r: 24, x: 160, y: 90, color: '#00e396' },
+  { name: 'Docker', r: 22, x: 250, y: 300, color: '#008ffb' },
+  { name: 'Tableau', r: 26, x: 340, y: 270, color: '#feb019' },
+  { name: 'Hadoop', r: 20, x: 55, y: 290, color: '#775dd0' }
+];
+
+const timelineData = [
+  { year: '2016', role: 'Junior Data Analyst', company: 'TechCorp Inc.', desc: 'Data cleaning, reporting, ETL basics' },
+  { year: '2018', role: 'Data Engineer', company: 'DataFlow Systems', desc: 'Pipeline architecture, real-time processing' },
+  { year: '2021', role: 'Senior Data Engineer', company: 'MegaScale AI', desc: 'Team lead, ML infrastructure, platform design' }
+];
+
+const projectBarData = [
+  { label: 'Pipeline Throughput', value: 85, color: '#00e396' },
+  { label: 'ML Accuracy', value: 92, color: '#008ffb' },
+  { label: 'User Satisfaction', value: 88, color: '#775dd0' },
+  { label: 'System Uptime', value: 99, color: '#feb019' },
+  { label: 'Cost Reduction', value: 45, color: '#00e396' }
+];
+
+// ========== RADAR CHART ==========
+function buildRadarChart() {
+  const svg = document.getElementById('radarChart');
+  const cx = 200, cy = 200, maxR = 140;
+  const sides = radarData.labels.length;
+  const angleStep = (Math.PI * 2) / sides;
+  const startAngle = -Math.PI / 2;
+
+  // Grid rings
+  const gridGroup = document.getElementById('radarGrid');
+  for (let ring = 1; ring <= 5; ring++) {
+    const r = (maxR / 5) * ring;
+    let pts = [];
+    for (let i = 0; i < sides; i++) {
+      const a = startAngle + i * angleStep;
+      pts.push(`${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`);
+    }
+    const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    polygon.setAttribute('points', pts.join(' '));
+    polygon.setAttribute('fill', 'none');
+    polygon.setAttribute('stroke', '#2a2d3a');
+    polygon.setAttribute('stroke-width', '1');
+    gridGroup.appendChild(polygon);
+  }
+
+  // Axes
+  const axesGroup = document.getElementById('radarAxes');
+  for (let i = 0; i < sides; i++) {
+    const a = startAngle + i * angleStep;
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', cx);
+    line.setAttribute('y1', cy);
+    line.setAttribute('x2', cx + maxR * Math.cos(a));
+    line.setAttribute('y2', cy + maxR * Math.sin(a));
+    line.setAttribute('stroke', '#2a2d3a');
+    line.setAttribute('stroke-width', '1');
+    axesGroup.appendChild(line);
+  }
+
+  // Labels
+  const labelsGroup = document.getElementById('radarLabels');
+  for (let i = 0; i < sides; i++) {
+    const a = startAngle + i * angleStep;
+    const labelR = maxR + 28;
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('x', cx + labelR * Math.cos(a));
+    text.setAttribute('y', cy + labelR * Math.sin(a));
+    text.setAttribute('class', 'radar-label');
+    text.setAttribute('dy', '0.35em');
+    text.textContent = radarData.labels[i];
+    labelsGroup.appendChild(text);
+  }
+
+  // Compute target polygon points
+  const targetPoints = [];
+  for (let i = 0; i < sides; i++) {
+    const a = startAngle + i * angleStep;
+    const r = (radarData.values[i] / 100) * maxR;
+    targetPoints.push({ x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) });
+  }
+
+  // GSAP: Animate polygon from center outward
+  const proxy = { progress: 0 };
+  gsap.to(proxy, {
+    progress: 1,
+    duration: 1.5,
+    ease: 'power2.out',
+    scrollTrigger: {
+      trigger: '#radarChart',
+      start: 'top 80%',
+      once: true
+    },
+    onUpdate: function () {
+      let pts = [];
+      for (let i = 0; i < sides; i++) {
+        const px = cx + (targetPoints[i].x - cx) * proxy.progress;
+        const py = cy + (targetPoints[i].y - cy) * proxy.progress;
+        pts.push(`${px},${py}`);
+      }
+      document.getElementById('radarData').setAttribute('points', pts.join(' '));
+    }
+  });
+
+  // Animate data points appearing
+  const pointsGroup = document.getElementById('radarPoints');
+  targetPoints.forEach((pt, i) => {
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('cx', pt.x);
+    circle.setAttribute('cy', pt.y);
+    circle.setAttribute('r', 4);
+    circle.setAttribute('fill', '#00e396');
+    circle.setAttribute('opacity', '0');
+    circle.setAttribute('filter', 'url(#glow)');
+    pointsGroup.appendChild(circle);
+
+    gsap.to(circle, {
+      attr: { r: 5 },
+      opacity: 1,
+      duration: 0.4,
+      delay: 0.8 + i * 0.1,
+      scrollTrigger: {
+        trigger: '#radarChart',
+        start: 'top 80%',
+        once: true
+      }
+    });
+
+    // Value labels
+    const valText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    valText.setAttribute('x', pt.x);
+    valText.setAttribute('y', pt.y - 12);
+    valText.setAttribute('class', 'radar-value');
+    valText.textContent = radarData.values[i];
+    valText.style.opacity = '0';
+    pointsGroup.appendChild(valText);
+
+    gsap.to(valText, {
+      opacity: 1,
+      duration: 0.3,
+      delay: 1.2 + i * 0.1,
+      scrollTrigger: {
+        trigger: '#radarChart',
+        start: 'top 80%',
+        once: true
+      }
+    });
+  });
+}
+
+// ========== BUBBLE CHART ==========
+function buildBubbleChart() {
+  const bubblesGroup = document.getElementById('bubbles');
+
+  skillBubbles.forEach((skill, i) => {
+    // Outer glow circle
+    const glowCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    glowCircle.setAttribute('cx', skill.x);
+    glowCircle.setAttribute('cy', skill.y);
+    glowCircle.setAttribute('r', skill.r);
+    glowCircle.setAttribute('fill', skill.color);
+    glowCircle.setAttribute('opacity', '0.08');
+    glowCircle.setAttribute('class', 'bubble-glow');
+    bubblesGroup.appendChild(glowCircle);
+
+    // Main circle
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('cx', skill.x);
+    circle.setAttribute('cy', skill.y);
+    circle.setAttribute('r', 0);
+    circle.setAttribute('fill', skill.color);
+    circle.setAttribute('opacity', '0.35');
+    circle.setAttribute('stroke', skill.color);
+    circle.setAttribute('stroke-width', '1.5');
+    bubblesGroup.appendChild(circle);
+
+    // Label
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('x', skill.x);
+    text.setAttribute('y', skill.y);
+    text.setAttribute('class', 'bubble-label');
+    text.textContent = skill.name;
+    text.style.opacity = '0';
+    bubblesGroup.appendChild(text);
+
+    gsap.to(circle, {
+      attr: { r: skill.r },
+      opacity: 0.35,
+      duration: 1,
+      ease: 'elastic.out(1, 0.5)',
+      delay: i * 0.08,
+      scrollTrigger: {
+        trigger: '#bubbleChart',
+        start: 'top 80%',
+        once: true
+      }
+    });
+
+    gsap.to(text, {
+      opacity: 1,
+      duration: 0.4,
+      delay: i * 0.08 + 0.5,
+      scrollTrigger: {
+        trigger: '#bubbleChart',
+        start: 'top 80%',
+        once: true
+      }
+    });
+
+    // Hover interactivity
+    [circle, glowCircle, text].forEach(el => {
+      el.style.cursor = 'pointer';
+      el.addEventListener('mouseenter', () => {
+        gsap.to(circle, { attr: { r: skill.r + 6 }, opacity: 0.55, duration: 0.3 });
+        gsap.to(glowCircle, { attr: { r: skill.r + 10 }, opacity: 0.15, duration: 0.3 });
+        gsap.to(text, { attr: { 'font-size': 12 }, duration: 0.3 });
+      });
+      el.addEventListener('mouseleave', () => {
+        gsap.to(circle, { attr: { r: skill.r }, opacity: 0.35, duration: 0.3 });
+        gsap.to(glowCircle, { attr: { r: skill.r }, opacity: 0.08, duration: 0.3 });
+        gsap.to(text, { attr: { font_size: 10 }, duration: 0.3 });
+      });
+    });
+  });
+}
+
+// ========== TIMELINE ==========
+function buildTimeline() {
+  const itemsGroup = document.getElementById('timelineItems');
+  const spacing = (940 - 60) / (timelineData.length - 1);
+
+  timelineData.forEach((item, i) => {
+    const x = 60 + i * spacing;
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', 'timeline-item');
+    g.setAttribute('transform', `translate(${x}, 0)`);
+
+    // Dot
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('cx', 0);
+    dot.setAttribute('cy', 100);
+    dot.setAttribute('r', 8);
+    dot.setAttribute('fill', i % 2 === 0 ? '#00e396' : '#008ffb');
+    dot.setAttribute('opacity', '0.9');
+    g.appendChild(dot);
+
+    // Inner dot
+    const innerDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    innerDot.setAttribute('cx', 0);
+    innerDot.setAttribute('cy', 100);
+    innerDot.setAttribute('r', 3);
+    innerDot.setAttribute('fill', '#0f1117');
+    g.appendChild(innerDot);
+
+    // Connector line
+    const conn = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    conn.setAttribute('x1', 0);
+    conn.setAttribute('y1', 108);
+    conn.setAttribute('x2', 0);
+    conn.setAttribute('y2', 140);
+    conn.setAttribute('stroke', '#2a2d3a');
+    conn.setAttribute('stroke-width', '1');
+    g.appendChild(conn);
+
+    // Year
+    const year = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    year.setAttribute('x', 0);
+    year.setAttribute('y', 85);
+    year.setAttribute('class', 'timeline-year');
+    year.setAttribute('text-anchor', 'middle');
+    year.textContent = item.year;
+    g.appendChild(year);
+
+    // Role
+    const role = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    role.setAttribute('x', 0);
+    role.setAttribute('y', 158);
+    role.setAttribute('class', 'timeline-role');
+    role.setAttribute('text-anchor', 'middle');
+    role.textContent = item.role;
+    g.appendChild(role);
+
+    // Company
+    const company = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    company.setAttribute('x', 0);
+    company.setAttribute('y', 175);
+    company.setAttribute('class', 'timeline-company');
+    company.setAttribute('text-anchor', 'middle');
+    company.textContent = item.company;
+    g.appendChild(company);
+
+    // Description
+    const desc = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    desc.setAttribute('x', 0);
+    desc.setAttribute('y', 192);
+    desc.setAttribute('class', 'timeline-desc');
+    desc.setAttribute('text-anchor', 'middle');
+    desc.textContent = item.desc;
+    g.appendChild(desc);
+
+    itemsGroup.appendChild(g);
+  });
+
+  // Animate timeline line draw
+  gsap.to('#timelineLine', {
+    strokeDashoffset: 0,
+    duration: 1.5,
+    ease: 'power2.inOut',
+    scrollTrigger: {
+      trigger: '#timelineSvg',
+      start: 'top 80%',
+      once: true
+    }
+  });
+
+  // Animate items
+  gsap.utils.toArray('.timeline-item').forEach((item, i) => {
+    gsap.to(item, {
+      opacity: 1,
+      y: -20,
+      duration: 0.6,
+      delay: 0.5 + i * 0.25,
+      scrollTrigger: {
+        trigger: '#timelineSvg',
+        start: 'top 80%',
+        once: true
+      }
+    });
+  });
+}
+
+// ========== PROJECT BAR CHART ==========
+function buildProjectBars() {
+  const container = document.getElementById('projectBars');
+  projectBarData.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = `
+      <div class="bar-label">${item.label}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="background:${item.color};width:${item.value}%;">
+          <span class="bar-fill-value">${item.value}%</span>
+        </div>
+      </div>
+    `;
+    container.appendChild(row);
+  });
+
+  gsap.utils.toArray('.bar-fill').forEach((bar, i) => {
+    gsap.to(bar, {
+      scaleX: 1,
+      duration: 1,
+      ease: 'power2.out',
+      delay: i * 0.15,
+      scrollTrigger: {
+        trigger: '#projectBars',
+        start: 'top 80%',
+        once: true
+      }
+    });
+  });
+}
+
+// ========== COUNTERS + METRIC CARDS ==========
+function animateCounters() {
+  // Header metric cards entrance
+  gsap.utils.toArray('.metric-card').forEach((card, i) => {
+    gsap.to(card, {
+      autoAlpha: 1,
+      y: 0,
+      duration: 0.8,
+      delay: 0.3 + i * 0.2,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: card,
+        start: 'top 90%',
+        once: true
+      }
+    });
+    card.style.transform = 'translateY(20px)';
+  });
+
+  // Counter number animation
+  document.querySelectorAll('.counter').forEach(el => {
+    const target = parseInt(el.dataset.target);
+    const proxy = { val: 0 };
+    gsap.to(proxy, {
+      val: target,
+      duration: 2,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: el,
+        start: 'top 90%',
+        once: true
+      },
+      onUpdate: function () {
+        el.textContent = Math.round(proxy.val);
+      }
+    });
+  });
+
+  // Micro-jitter on metric values
+  document.querySelectorAll('.metric-value').forEach(el => {
+    function jitter() {
+      gsap.to(el, {
+        opacity: 0.85,
+        duration: 0.05 + Math.random() * 0.1,
+        onComplete: () => {
+          gsap.to(el, {
+            opacity: 1,
+            duration: 0.05 + Math.random() * 0.1,
+            onComplete: () => {
+              gsap.delayedCall(2 + Math.random() * 4, jitter);
+            }
+          });
+        }
+      });
+    }
+    gsap.delayedCall(3 + Math.random() * 3, jitter);
+  });
+}
+
+// ========== PROJECT CARDS ==========
+function animateProjectCards() {
+  gsap.utils.toArray('.project-card').forEach((card, i) => {
+    gsap.to(card, {
+      autoAlpha: 1,
+      y: 0,
+      duration: 0.8,
+      delay: i * 0.2,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: card,
+        start: 'top 85%',
+        once: true
+      }
+    });
+    card.style.transform = 'translateY(20px)';
+  });
+
+  // Project bar fills
+  gsap.utils.toArray('.project-bar-fill').forEach((bar, i) => {
+    gsap.to(bar, {
+      scaleX: 1,
+      duration: 1.2,
+      ease: 'power2.out',
+      delay: 0.5 + i * 0.1,
+      scrollTrigger: {
+        trigger: bar.closest('.project-card'),
+        start: 'top 85%',
+        once: true
+      }
+    });
+  });
+}
+
+// ========== INIT ==========
+document.addEventListener('DOMContentLoaded', function () {
+  buildRadarChart();
+  buildBubbleChart();
+  buildTimeline();
+  buildProjectBars();
+  animateCounters();
+  animateProjectCards();
+});
+</script>
+</body>
+</html>
